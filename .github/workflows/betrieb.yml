@@ -1,0 +1,135 @@
+name: Betrieb prüfen
+
+# Fragt den gehosteten Server alle sechs Stunden ab. Schlägt die Prüfung fehl, eröffnet der
+# Workflow ein Issue mit dem Label "betrieb" (oder ergänzt das offene); ist wieder alles in
+# Ordnung, schließt er es. Abgefragt werden nur der eigene Server und darüber genau eine
+# Wetterprognose, also höchstens vier Anfragen am Tag an GeoSphere Austria.
+
+on:
+  schedule:
+    - cron: "17 */6 * * *"
+  workflow_dispatch:
+    inputs:
+      server_url:
+        description: "Andere Adresse prüfen (nur um die Meldung zu testen)"
+        required: false
+
+permissions:
+  contents: read
+  issues: write
+
+concurrency:
+  group: betrieb
+  cancel-in-progress: false
+
+jobs:
+  pruefen:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Server abfragen
+        id: pruefung
+        env:
+          SERVER_URL: ${{ inputs.server_url || vars.SERVER_URL }}
+          # Wie alt der Pegelstand höchstens sein darf; der Server lädt ihn stündlich nach.
+          PEGEL_HOECHSTALTER_MINUTEN: "180"
+        run: |
+          set -u
+
+          mcp() {
+            curl -sS -m 90 -X POST "$SERVER_URL/mcp" \
+              -H 'Content-Type: application/json' \
+              -H 'Accept: application/json, text/event-stream' \
+              -d "$1" | sed -n 's/^data: //p'
+          }
+
+          pruefe() {
+            fehler=()
+            bericht=()
+
+            if ! health=$(curl -sS -m 60 "$SERVER_URL/health"); then
+              fehler+=("\`/health\` ist nicht erreichbar.")
+              return
+            fi
+            status=$(jq -r '.status // "?"' <<<"$health" 2>/dev/null || echo "?")
+            version=$(jq -r '.version // "?"' <<<"$health" 2>/dev/null || echo "?")
+            bericht+=("Status: $status, Version: $version")
+            [ "$status" = "bereit" ] || fehler+=("\`/health\` meldet Status \`$status\` statt \`bereit\`.")
+
+            stand=$(jq -r '.quellen[]? | select(.datensatz | startswith("i000501")) | .stand // empty' <<<"$health" 2>/dev/null)
+            if [ -z "$stand" ]; then
+              fehler+=("\`/health\` nennt keinen Pegelstand von eHYD.")
+            else
+              alter=$(( ( $(date +%s) - $(date -d "$stand" +%s) ) / 60 ))
+              bericht+=("Pegelstand eHYD: $stand (vor $alter min)")
+              [ "$alter" -le "$PEGEL_HOECHSTALTER_MINUTEN" ] || fehler+=("Der Pegelstand ist $alter Minuten alt (erlaubt: $PEGEL_HOECHSTALTER_MINUTEN).")
+            fi
+
+            anzahl=$(mcp '{"jsonrpc":"2.0","id":1,"method":"tools/list"}' | jq -r '.result.tools | length' 2>/dev/null || echo 0)
+            bericht+=("Tools: $anzahl")
+            [ "${anzahl:-0}" -ge 8 ] || fehler+=("\`tools/list\` liefert $anzahl Tools statt mindestens 8.")
+
+            antwort=$(mcp '{"jsonrpc":"2.0","id":2,"method":"tools/call","params":{"name":"wetter_prognose","arguments":{"ort":"Wien"}}}')
+            istFehler=$(jq -r '.result.isError // false' <<<"$antwort" 2>/dev/null || echo "?")
+            zusammenfassung=$(jq -r '.result.content[0].text | fromjson | .zusammenfassung // empty' <<<"$antwort" 2>/dev/null)
+            if [ "$istFehler" != "false" ] || [[ "$zusammenfassung" != *"GeoSphere Austria"* ]]; then
+              fehler+=("\`wetter_prognose\` für Wien liefert keine Prognose mit Quellenvermerk.")
+              bericht+=("Antwort wetter_prognose: $(head -c 400 <<<"$antwort")")
+            else
+              bericht+=("wetter_prognose Wien: $zusammenfassung")
+            fi
+          }
+
+          pruefe
+          if [ ${#fehler[@]} -gt 0 ]; then
+            # Einzelne Aussetzer (Neustart, kurze Störung beim Datengeber) nicht gleich melden.
+            echo "Erste Prüfung fehlgeschlagen, neuer Versuch in zwei Minuten."
+            sleep 120
+            pruefe
+          fi
+
+          {
+            echo "Prüfung vom $(TZ=Europe/Vienna date '+%d.%m.%Y %H:%M') gegen $SERVER_URL"
+            echo
+            if [ ${#fehler[@]} -gt 0 ]; then
+              echo "**Fehler:**"
+              printf -- '- %s\n' "${fehler[@]}"
+              echo
+            fi
+            echo "**Befund:**"
+            printf -- '- %s\n' "${bericht[@]}"
+            echo
+            echo "[Lauf ansehen]($GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID)"
+          } > bericht.md
+          cat bericht.md >> "$GITHUB_STEP_SUMMARY"
+
+          if [ ${#fehler[@]} -gt 0 ]; then
+            echo "ok=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "ok=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Issue führen
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          OK: ${{ steps.pruefung.outputs.ok }}
+        run: |
+          gh label create betrieb --color B60205 --description "Automatische Betriebsprüfung" --force > /dev/null
+          offen=$(gh issue list --label betrieb --state open --json number -q '.[0].number // empty')
+          if [ "$OK" = "true" ]; then
+            if [ -n "$offen" ]; then
+              gh issue close "$offen" --comment "Wieder in Ordnung.
+
+          $(cat bericht.md)"
+            fi
+          elif [ -n "$offen" ]; then
+            gh issue comment "$offen" --body-file bericht.md
+          else
+            gh issue create --title "Betrieb: Prüfung des gehosteten Servers fehlgeschlagen" --label betrieb --body-file bericht.md
+          fi
+
+      - name: Ergebnis
+        if: steps.pruefung.outputs.ok != 'true'
+        run: |
+          echo "::error::Die Prüfung des gehosteten Servers ist fehlgeschlagen, siehe Issue mit Label betrieb."
+          exit 1

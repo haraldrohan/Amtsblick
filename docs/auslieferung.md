@@ -113,6 +113,24 @@ Offen aus Phase 1: Im Repository gibt es bereits ein GitHub-Release `v0.1.0` ohn
 Regeln für Versionsnummern liegt `0.1.0-beta` davor. Vor dem ersten Tag ist zu entscheiden, ob
 dieses Release gelöscht oder die erste Paketversion höher angesetzt wird.
 
+## Betrieb und Wartung
+
+- **Überwachung:** Der Workflow `betrieb.yml` fragt den gehosteten Server alle sechs Stunden ab:
+  `/health` mit Status `bereit`, ein Pegelstand von eHYD, der höchstens drei Stunden alt ist,
+  mindestens acht Tools und eine Wetterprognose für Wien mit Quellenvermerk. Schlägt das auch beim
+  zweiten Versuch zwei Minuten später fehl, eröffnet er ein Issue mit dem Label `betrieb`, über das
+  GitHub per Mail benachrichtigt. Läuft wieder alles, schließt er das Issue. Über „Run workflow“
+  lässt sich eine andere Adresse eintragen, um die Meldung zu testen.
+- **Updates:** Dependabot schlägt montags Updates für NuGet-Pakete, GitHub Actions und das
+  Basis-Image als Pull Request vor. Hauptversionen der Microsoft-Pakete und des Images bleiben
+  außen vor, Amtsblick bleibt auf .NET 10 (LTS).
+- **Sicherheitspatches der Laufzeit:** Das Image baut auf `mcr.microsoft.com/dotnet/aspnet:10.0` auf.
+  Microsoft liefert Patches meist am zweiten Dienstag im Monat. Der laufende Container erhält sie
+  erst mit einem neuen Release, weil nur der Release-Workflow das Image baut und deployt.
+- **Hinweis:** GitHub schaltet zeitgesteuerte Workflows in öffentlichen Repositories nach 60 Tagen
+  ohne Aktivität im Repository ab und schickt vorher eine Mail. Ein Commit oder das erneute
+  Einschalten unter „Actions“ stellt die Überwachung wieder her.
+
 ## Connectors-Verzeichnis von Claude
 
 Anforderungen laut [Einreichungsseite](https://claude.com/docs/connectors/building/submission),
