@@ -46,12 +46,12 @@ jobs:
             fehler=()
             bericht=()
 
-            if ! health=$(curl -sS -m 60 "$SERVER_URL/health"); then
-              fehler+=("\`/health\` ist nicht erreichbar.")
+            if ! health=$(curl -fsS -m 60 "$SERVER_URL/health" 2>&1); then
+              fehler+=("\`/health\` ist nicht erreichbar: $health")
               return
             fi
-            status=$(jq -r '.status // "?"' <<<"$health" 2>/dev/null || echo "?")
-            version=$(jq -r '.version // "?"' <<<"$health" 2>/dev/null || echo "?")
+            status=$(jq -r '.status // empty' <<<"$health" 2>/dev/null); status=${status:-?}
+            version=$(jq -r '.version // empty' <<<"$health" 2>/dev/null); version=${version:-?}
             bericht+=("Status: $status, Version: $version")
             [ "$status" = "bereit" ] || fehler+=("\`/health\` meldet Status \`$status\` statt \`bereit\`.")
 
@@ -64,7 +64,7 @@ jobs:
               [ "$alter" -le "$PEGEL_HOECHSTALTER_MINUTEN" ] || fehler+=("Der Pegelstand ist $alter Minuten alt (erlaubt: $PEGEL_HOECHSTALTER_MINUTEN).")
             fi
 
-            anzahl=$(mcp '{"jsonrpc":"2.0","id":1,"method":"tools/list"}' | jq -r '.result.tools | length' 2>/dev/null || echo 0)
+            anzahl=$(mcp '{"jsonrpc":"2.0","id":1,"method":"tools/list"}' | jq -r '.result.tools | length' 2>/dev/null); anzahl=${anzahl:-0}
             bericht+=("Tools: $anzahl")
             [ "${anzahl:-0}" -ge 8 ] || fehler+=("\`tools/list\` liefert $anzahl Tools statt mindestens 8.")
 
