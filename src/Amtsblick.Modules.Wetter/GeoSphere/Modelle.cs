@@ -5,7 +5,7 @@ namespace Amtsblick.Modules.Wetter.GeoSphere;
 /// <summary>Datensatz der GeoSphere Dataset API mit den Parametern, die Amtsblick abruft.</summary>
 /// <param name="Doi">DOI, die GeoSphere für den Datensatz vergibt, als URL.</param>
 /// <param name="Bearbeitung">Was Amtsblick an den Daten dieses Datensatzes verändert (Angabe nach CC BY 4.0).</param>
-public sealed record Ressource(
+public sealed partial record Ressource(
     string Id, string Pfad, IReadOnlyList<string> Parameter, TimeSpan Ttl, string Doi, string Bearbeitung)
 {
     /// <summary>Stündliche Prognose, 61 h, neuer Lauf alle 3 h.</summary>
@@ -25,6 +25,27 @@ public sealed record Ressource(
         TimeSpan.FromMinutes(15),
         "https://doi.org/10.60669/ahad-4y43",
         "Einheiten umgerechnet (kg/m² in mm, m/s in km/h), Werte gerundet");
+}
+
+public sealed partial record Ressource
+{
+    /// <summary>Schneehöhe und Wasserwert aus dem Modell SNOWGRID-CL, Tageswerte bis zum Vortag, 1-km-Raster.</summary>
+    public static Ressource Schneemodell { get; } = new(
+        "snowgrid_cl-v2-1d-1km",
+        "timeseries/historical/snowgrid_cl-v2-1d-1km",
+        ["snow_depth", "swe_tot"],
+        TimeSpan.FromHours(3),
+        "https://doi.org/10.60669/fsxx-6977",
+        "Schneehöhe von m in cm umgerechnet und gerundet; Wert der Rasterzelle des Gemeindemittelpunkts bzw. der Koordinate");
+
+    /// <summary>Tageswerte der Klimastationen; Schneehöhen zum Termin 06 UTC.</summary>
+    public static Ressource Klimastationen { get; } = new(
+        "klima-v2-1d",
+        "station/historical/klima-v2-1d",
+        ["sh", "sh_manu", "shneu_manu"],
+        TimeSpan.FromHours(1),
+        "https://doi.org/10.60669/gs6w-jd70",
+        "Stationen nach Entfernung ausgewählt, Code -1 als „kein Schnee“ ausgegeben, Handmessung und Schneepegel getrennt ausgewiesen");
 }
 
 public sealed record Parameterreihe(string Name, string Einheit, IReadOnlyList<double?> Werte);

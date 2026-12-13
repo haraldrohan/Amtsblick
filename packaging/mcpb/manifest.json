@@ -49,7 +49,8 @@
     { "name": "pegel_in_der_naehe", "description": "Pegelmessstellen im Umkreis einer Gemeinde" },
     { "name": "pegel_an_gewaesser", "description": "Alle Pegelmessstellen eines Gewässers" },
     { "name": "hochwasserlage", "description": "Messstellen ab erhöhter Wasserführung, nach Stufe" },
-    { "name": "lawinenlage", "description": "Lawinenbericht für Tirol und Kärnten nach Gemeinde oder Region" }
+    { "name": "lawinenlage", "description": "Lawinenbericht für Tirol und Kärnten nach Gemeinde oder Region" },
+    { "name": "schneelage", "description": "Schneehöhe laut Modell SNOWGRID und an nahen Messstationen" }
   ],
   "compatibility": {
     "platforms": ["@PLATFORM@"]

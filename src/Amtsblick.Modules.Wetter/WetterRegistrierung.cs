@@ -27,6 +27,13 @@ public static class WetterRegistrierung
             sp.GetService<ILogger<WetterDienst>>()));
         services.AddSingleton<WetterAuskunft>();
         services.AddSingleton<IQuellenAnbieter>(sp => sp.GetRequiredService<WetterAuskunft>());
+        services.AddSingleton(sp => new SchneeDienst(
+            sp.GetRequiredService<GeoSphereClient>(),
+            sp.GetRequiredService<WetterDienst>(),
+            sp.GetRequiredService<TimeProvider>(),
+            sp.GetService<ILogger<SchneeDienst>>()));
+        services.AddSingleton<SchneeAuskunft>();
+        services.AddSingleton<IQuellenAnbieter>(sp => sp.GetRequiredService<SchneeAuskunft>());
         return services;
     }
 }

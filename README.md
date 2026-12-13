@@ -35,6 +35,7 @@ demselben Muster.
 | `pegel_an_gewaesser(gewaesser)` | alle Messstellen eines Gewässers |
 | `hochwasserlage(bundesland?)` | Messstellen ab erhöhter Wasserführung, nach Stufe gruppiert |
 | `lawinenlage(ort, datum?)` | Lawinenbericht für Gemeinde, Koordinate oder Lawinenregion in Tirol und Kärnten: Gefahrenstufen, Lawinenprobleme, Originaltexte, Link |
+| `schneelage(ort)` | Schneehöhe laut Modell SNOWGRID am Ort und an den nächsten Klimastationen (Handmessung oder Schneepegel, Neuschnee), mit Datum |
 
 `ort` ist ein Gemeindename (auch mit Tippfehler, „St." und „Sankt" sind gleichwertig), optional mit
 Zusatz `"Name, Bundesland"`, eine fünfstellige GKZ oder eine Koordinate `"Breite, Länge"`. Ist ein
@@ -213,7 +214,7 @@ nutzbar, sofern die Namensnennung erfolgt. Die Daten bleiben unter der Lizenz de
 | Quelle | Datensatz | Vermerk (wörtlich zu übernehmen) | Grundlage |
 |---|---|---|---|
 | [Statistik Austria](https://data.statistik.gv.at) | `OGDEXT_GEM_1`, `OGDEXT_POLBEZ_1` | Datenquelle: Statistik Austria — data.statistik.gv.at | [Nutzungsbedingungen](https://data.statistik.gv.at/web/?page=terms) |
-| [GeoSphere Austria](https://data.hub.geosphere.at) | `nwp-v2-1h-1km` ([DOI](https://doi.org/10.60669/rv80-9d61)), `nowcast-v1-15min-1km` ([DOI](https://doi.org/10.60669/ahad-4y43)) | Datenquelle: GeoSphere Austria - https://data.hub.geosphere.at | [Nutzungsbedingungen](https://data.hub.geosphere.at/legal), Lizenz je Datensatz |
+| [GeoSphere Austria](https://data.hub.geosphere.at) | `nwp-v2-1h-1km` ([DOI](https://doi.org/10.60669/rv80-9d61)), `nowcast-v1-15min-1km` ([DOI](https://doi.org/10.60669/ahad-4y43)), `snowgrid_cl-v2-1d-1km` ([DOI](https://doi.org/10.60669/fsxx-6977)), `klima-v2-1d` ([DOI](https://doi.org/10.60669/gs6w-jd70)) | Datenquelle: GeoSphere Austria - https://data.hub.geosphere.at | [Nutzungsbedingungen](https://data.hub.geosphere.at/legal), Lizenz je Datensatz |
 | [eHYD](https://ehyd.gv.at) (Rechteinhaber: BMLUK und Bundesländer) | `i000501:pegel_aktuell` | Datenquelle: [ehyd.gv.at](https://ehyd.gv.at) | [INSPIRE-Metadaten](https://geoportal.inspire.gv.at/metadatensuche/inspire/api/records/6a67faa7-3ad7-4faf-91e9-17a518d10685) |
 | Lawinenwarndienst Tirol über [lawinen.report](https://lawinen.report) | Lawinenbericht CAAML v6 (`AT-07`) | Lawinenwarndienst des Landes Tirol | [Open Data, lawinen.report](https://lawinen.report/more/open-data) |
 | Lawinenwarndienst Kärnten über [lawinen.report](https://lawinen.report) | Lawinenbericht CAAML v6 (`AT-02`) | Lawinenwarndienst Kärnten, Amt der Kärntner Landesregierung | [Open Data, lawinen.report](https://lawinen.report/more/open-data) |
@@ -231,7 +232,9 @@ Wortlaut, Lizenz mit Link zum Lizenztext, Link zur Quelle und die Angabe, was Am
 - Statistik Austria: Gemeindemittelpunkte aus den Grenzen berechnet, Schreibweise der Bezirksnamen
   vereinheitlicht, Wien als Ganzes ergänzt.
 - GeoSphere Austria: Einheiten umgerechnet; bei der Prognose zusätzlich Wind aus u/v berechnet und
-  Werte zu Zeitblöcken und Tageswerten zusammengefasst.
+  Werte zu Zeitblöcken und Tageswerten zusammengefasst. Schnee: Modellwert von m in cm umgerechnet,
+  Stationen nach Entfernung ausgewählt, Code -1 als „kein Schnee“ ausgegeben, Handmessung und
+  Schneepegel getrennt ausgewiesen.
 - eHYD: Statuscode in Lage, Tendenz und Aktualität übersetzt, Gemeinde und Entfernung ergänzt,
   Auswahl nach Ort, Gewässer oder Stufe.
 - Lawinenberichte: Auswahl nach Gemeinde, Koordinate oder Region; Gefahrenstufen, Lawinenprobleme,
@@ -243,7 +246,8 @@ Wortlaut, Lizenz mit Link zum Lizenztext, Link zur Quelle und die Angabe, was Am
 Wer Antworten weitergibt oder veröffentlicht, übernimmt diese Angaben. Dazu trägt jede Wetter-Antwort
 den Hinweis „Keine amtliche Unwetterwarnung.", jede Pegel-Antwort „Keine amtliche Warnung.
 Maßgeblich sind die Warndienste des Landes." und jede Lawinen-Antwort „Kein amtlicher Lawinenbericht
-von Amtsblick. Maßgeblich ist der Lawinenbericht des zuständigen Lawinenwarndienstes."
+von Amtsblick. Maßgeblich ist der Lawinenbericht des zuständigen Lawinenwarndienstes." Jede Schnee-Antwort
+trägt „Keine Aussage über Lawinengefahr oder die Befahrbarkeit von Pisten, Loipen und Wegen."
 
 ## Limits und Abrufmuster
 
@@ -269,6 +273,13 @@ von Amtsblick. Maßgeblich ist der Lawinenbericht des zuständigen Lawinenwarndi
   `rr, pt, t2m, ff, fx`. Umgerechnet wird kg/m² → mm (1:1), m/s → km/h, `10u`/`10v` → Geschwindigkeit
   und Richtung, Sekunden → Minuten. Das Wettersymbol `sy` wird nicht ausgegeben und der
   Niederschlagstyp `pt` nur als Rohwert, weil GeoSphere dazu keine amtliche Code-Tabelle veröffentlicht.
+- **Schnee** teilt sich Kontingent und Takt mit dem Wetter. Ein Aufruf von `schneelage` braucht
+  höchstens drei Anfragen: Modell SNOWGRID der letzten 7 Tage (`snow_depth, swe_tot`, 3 Stunden im
+  Cache), Stationsliste von `klima-v2-1d` (einmal am Tag für alle Orte) und die Messungen
+  `sh, sh_manu, shneu_manu` der letzten 3 Tage für bis zu 8 Stationen im Umkreis von 30 km (1 Stunde
+  im Cache). Gezeigt werden die drei nächsten Stationen mit Messwert. Nach einem Fehler gilt eine
+  Pause von 2 Minuten; liegt ein älterer Stand vor, wird er mit Hinweis ausgegeben. Die
+  ungeprüften Schneewerte der TAWES-Stationen werden nicht verwendet.
 
 ### eHYD (Pegel)
 

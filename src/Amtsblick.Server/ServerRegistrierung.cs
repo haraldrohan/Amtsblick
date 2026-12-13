@@ -48,7 +48,7 @@ public static class ServerRegistrierung
         if (konfiguration.GetValue("Amtsblick:Module:Wetter:Aktiv", true))
         {
             services.AddWetterModul();
-            mcp.WithTools<WetterTools>().WithTools<LageTools>();
+            mcp.WithTools<WetterTools>().WithTools<SchneeTools>().WithTools<LageTools>();
         }
 
         if (konfiguration.GetValue(WasserOptionen.Abschnitt + ":Aktiv", true))

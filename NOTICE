@@ -29,13 +29,17 @@ ihrer Daten.
 2. GeoSphere Austria – Dataset API des GeoSphere Austria Data Hub
    Datensätze:  nwp-v2-1h-1km        (DOI https://doi.org/10.60669/rv80-9d61)
                 nowcast-v1-15min-1km (DOI https://doi.org/10.60669/ahad-4y43)
+                snowgrid_cl-v2-1d-1km (DOI https://doi.org/10.60669/fsxx-6977)
+                klima-v2-1d          (DOI https://doi.org/10.60669/gs6w-jd70)
    Lizenz:      CC BY 4.0 (je Datensatz in den Metadaten angegeben)
    Vermerk:     Datenquelle: GeoSphere Austria - https://data.hub.geosphere.at
    Link:        https://data.hub.geosphere.at
    Grundlage:   https://data.hub.geosphere.at/legal
    Bearbeitung: Einheiten umgerechnet (kg/m² in mm, m/s in km/h, s in min); bei der Prognose zusätzlich Windgeschwindigkeit und
                 -richtung aus den Komponenten u/v berechnet, Stundenwerte zu Zeitblöcken und
-                Tageswerten zusammengefasst.
+                Tageswerten zusammengefasst. Schnee: Schneehöhe des Modells von m in cm umgerechnet
+                und gerundet; Klimastationen nach Entfernung ausgewählt, Code -1 als "kein Schnee"
+                ausgegeben, Handmessung und Schneepegel getrennt ausgewiesen.
 
 3. eHYD – Hydrographischer Dienst Österreich
    Datensatz:   i000501:pegel_aktuell (Aktuelle Pegelstände Österreich)

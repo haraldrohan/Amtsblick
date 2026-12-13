@@ -164,7 +164,7 @@ Befunde und Folgen:
 
 ## Schneelage (Vorab-Prüfung)
 
-Geprüft am 13. Dezember 2026, vor einem möglichen Modul Schnee. Noch nicht eingebaut.
+Geprüft am 13. Dezember 2026, vor einem möglichen Modul Schnee. Eingebaut als Tool `schneelage` im Modul Wetter.
 
 | Datensatz | Inhalt | Aktualisierung | Lizenz |
 |---|---|---|---|

@@ -39,7 +39,7 @@ public sealed class HttpServerTests : IAsyncLifetime
     }
 
     [Fact]
-    public async Task Alle_neun_Tools_haben_Titel_und_die_verlangten_Annotations()
+    public async Task Alle_zehn_Tools_haben_Titel_und_die_verlangten_Annotations()
     {
         var tools = (await Rpc("tools/list")).GetProperty("result").GetProperty("tools").EnumerateArray().ToList();
 
@@ -47,7 +47,7 @@ public sealed class HttpServerTests : IAsyncLifetime
             new[]
             {
                 "hochwasserlage", "lage_am_ort", "lawinenlage", "niederschlag_jetzt", "ort_finden",
-                "pegel_an_gewaesser", "pegel_in_der_naehe", "quellen", "wetter_prognose",
+                "pegel_an_gewaesser", "pegel_in_der_naehe", "quellen", "schneelage", "wetter_prognose",
             },
             tools.Select(t => t.GetProperty("name").GetString()).Order());
         Assert.All(tools, tool =>
@@ -123,7 +123,8 @@ public sealed class HttpServerTests : IAsyncLifetime
         Assert.Equal(
             new[]
             {
-                "OGDEXT_GEM_1, OGDEXT_POLBEZ_1", "nwp-v2-1h-1km", "nowcast-v1-15min-1km", "i000501:pegel_aktuell",
+                "OGDEXT_GEM_1, OGDEXT_POLBEZ_1", "nwp-v2-1h-1km", "nowcast-v1-15min-1km",
+                "snowgrid_cl-v2-1d-1km", "klima-v2-1d", "i000501:pegel_aktuell",
                 "Lawinenbericht CAAML v6 (AT-02)", "Lawinenbericht CAAML v6 (AT-07)",
             },
             wurzel.GetProperty("quellen").EnumerateArray().Select(q => q.GetProperty("datensatz").GetString()));
