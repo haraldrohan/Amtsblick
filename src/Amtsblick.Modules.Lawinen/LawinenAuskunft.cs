@@ -20,7 +20,8 @@ public sealed class LawinenAuskunft(
     public const string Regionshinweis =
         "Der Lawinenbericht beschreibt die Gefahr für Regionen; die Beurteilung einzelner Hänge vor Ort ersetzt er nicht.";
 
-    private const int MaxBerichte = 20;
+    /// <summary>Höchstzahl der Berichtsgruppen je Antwort (Vorgabe: höchstens 20 Datensätze).</summary>
+    public int MaxBerichte { get; init; } = 20;
 
     /// <summary>Lawinenwarndienste mit Lawinenberichten, deren Lizenz nicht geklärt ist; für den Hinweis.</summary>
     private static readonly IReadOnlySet<string> LaenderOhneFreigabe = new HashSet<string>
@@ -133,6 +134,11 @@ public sealed class LawinenAuskunft(
         }
 
         var stand = await dienst.HoleAsync(code, null, ct);
+        if (stand.Abgeschaltet)
+        {
+            return null;
+        }
+
         var heute = DateOnly.FromDateTime(Zeit.Lokal(zeit.GetUtcNow()).DateTime);
         var aktuelle = stand.Berichte.Where(b => b.Tag >= heute).ToList();
         if (aktuelle.Count == 0)
@@ -142,7 +148,12 @@ public sealed class LawinenAuskunft(
                 : null;
         }
 
-        var zeilen = regionen.Fuer(gemeinde)
+        // Bei einer Koordinate wie in lawinenlage nur die Region an diesem Punkt.
+        var istKoordinate = aufloesung.Treffer.FirstOrDefault()?.Art == TrefferArt.Koordinate;
+        IReadOnlyList<Regionsanteil> auswahl = istKoordinate && regionen.An(aufloesung.Punkt) is { } regionAmPunkt
+            ? [new Regionsanteil(regionAmPunkt, 1)]
+            : regionen.Fuer(gemeinde);
+        var zeilen = auswahl
             .Select(a => (a.Region, Bericht: aktuelle.FirstOrDefault(b => b.Gilt(a.Region.Id))))
             .Where(z => z.Bericht is not null)
             .ToList();
@@ -200,7 +211,7 @@ public sealed class LawinenAuskunft(
             hinweise.Add(ortshinweis);
         }
 
-        string? ersterLink = null;
+        var linksJeLand = new Dictionary<string, string>();
         DateOnly? berichtFuer = null;
         DateTimeOffset? standAbruf = null;
         var veraltet = false;
@@ -234,7 +245,7 @@ public sealed class LawinenAuskunft(
                 }
 
                 var link = Link(bericht, regionenDerGruppe[0].Region.Id);
-                ersterLink ??= link;
+                linksJeLand.TryAdd(land.Key, link);
                 berichtFuer ??= bericht.Tag;
                 eintraege.Add(Eintrag(bericht, regionenDerGruppe, land.Key, link, mehrereRegionenEinerGemeinde == true));
                 einzeln.Add($"Lawinengefahr {Begriffe.Stufentext(bericht.Gefahrenstufen)}{ProblemText(bericht)}");
@@ -249,7 +260,7 @@ public sealed class LawinenAuskunft(
         }
 
         var zusammenfassung = eintraege.Count == 1 && kurz.Count == 1
-            ? $"{bezeichnung}: {einzeln[0]} ({Warndienst(auswahl[0].Region.Land)}, Bericht für {berichtFuer:dd.MM.})."
+            ? $"{bezeichnung}: {einzeln[0]} ({Warndienst(linksJeLand.Keys.First())}, Bericht für {berichtFuer:dd.MM.})."
             : $"{bezeichnung}, Bericht für {berichtFuer:dd.MM.}: {string.Join("; ", kurz)}.";
 
         if (mehrereRegionenEinerGemeinde == true)
@@ -257,7 +268,17 @@ public sealed class LawinenAuskunft(
             hinweise.Add("Die Gemeinde liegt in mehreren Lawinenregionen; die Flächenanteile sind geschätzt.");
         }
 
-        hinweise.Add(Aufbereitungshinweis(auswahl[0].Region.Land, ersterLink!));
+        // Namensnennung je Warndienst, der tatsächlich Berichte geliefert hat (CC BY).
+        foreach (var (land, link) in linksJeLand)
+        {
+            hinweise.Add(Aufbereitungshinweis(land, link));
+        }
+
+        if (eintraege.Count > MaxBerichte)
+        {
+            hinweise.Add($"Ausgegeben sind die ersten {MaxBerichte} von {eintraege.Count} Berichtsgruppen; für die übrigen Regionen bitte genauer suchen.");
+        }
+
         hinweise.Add("Lawinenberichte können jederzeit aktualisiert werden; der aktuelle Bericht wird höchstens alle 10 Minuten neu abgefragt.");
         hinweise.Add(Regionshinweis);
         hinweise.Add(Hinweis);
@@ -305,15 +326,16 @@ public sealed class LawinenAuskunft(
 
         if (letzterTag is null || gewuenscht > letzterTag)
         {
-            return (aktuell, [], $"Der Bericht für {gewuenscht:dd.MM.yyyy} ist noch nicht veröffentlicht; er erscheint in der Lawinensaison am Vortag um 17 Uhr.");
+            // Nur ein künftiger Tag kann noch erscheinen; ein vergangener Tag nach dem letzten Bericht lag außerhalb der Saison.
+            return (aktuell, [], gewuenscht > heute
+                ? $"Der Bericht für {gewuenscht:dd.MM.yyyy} ist noch nicht veröffentlicht; er erscheint in der Lawinensaison am Vortag um 17 Uhr."
+                : $"Für {gewuenscht:dd.MM.yyyy} gibt es keinen Lawinenbericht; außerhalb der Lawinensaison erscheinen keine täglichen Berichte."
+                    + (letzterTag is { } l ? $" Der letzte galt für {l:dd.MM.yyyy}." : ""));
         }
 
         var archiv = await dienst.HoleAsync(code, gewuenscht, ct);
+        // Nur Berichte, die für den gewünschten Tag gelten; nie stillschweigend die eines anderen Tages.
         var berichte = archiv.Berichte.Where(b => b.Tag == gewuenscht).ToList();
-        if (berichte.Count == 0 && archiv.Berichte.Count > 0)
-        {
-            berichte = archiv.Berichte.ToList();
-        }
 
         return berichte.Count > 0
             ? (archiv, berichte, null)

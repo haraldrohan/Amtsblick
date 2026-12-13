@@ -105,6 +105,11 @@ public class WahlTests
     [InlineData("NRW 2019", "nrw2019")]
     [InlineData("Nationalratswahl 2024", "nrw2024")]
     [InlineData("nrw2019", "nrw2019")]
+    [InlineData("neueste", "nrw2024")]
+    [InlineData("die letzte", "nrw2024")]
+    [InlineData("Nationalratswahl", "nrw2024")]
+    [InlineData("vorige", "nrw2019")]
+    [InlineData("vorletzte Nationalratswahl", "nrw2019")]
     public void Wahl_wird_erkannt(string? eingabe, string id) =>
         Assert.Equal(id, Auskunft.WaehleWahl(eingabe)?.Id);
 
@@ -113,6 +118,10 @@ public class WahlTests
     [InlineData("Europawahl 2024")]
     [InlineData("Bundespräsidentenwahl 2022")]
     [InlineData("Landtagswahl 2023")]
+    [InlineData("Europawahl")]
+    [InlineData("EU")]
+    [InlineData("BP-Wahl")]
+    [InlineData("Gemeinderatswahl")]
     [InlineData("2017")]
     public void Andere_Wahlen_werden_mit_Begruendung_abgelehnt(string wahl)
     {

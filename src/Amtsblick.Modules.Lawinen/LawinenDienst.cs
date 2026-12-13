@@ -15,7 +15,8 @@ public sealed record Berichtsstand(
     string? ETag,
     string? Fehler,
     bool Veraltet,
-    bool NichtVorhanden);
+    bool NichtVorhanden,
+    bool Abgeschaltet = false);
 
 /// <summary>
 /// Hält die Lawinenberichte je Land und Tag. Abgerufen wird nur auf einen Tool-Aufruf hin, für den
@@ -40,7 +41,7 @@ public sealed class LawinenDienst(LawinenClient client, TimeProvider zeit, Func<
     {
         if (istAktiv is not null && !istAktiv())
         {
-            return new Berichtsstand([], null, null, "Das Modul Lawinen ist per Konfiguration abgeschaltet.", false, false);
+            return new Berichtsstand([], null, null, "Das Modul Lawinen ist per Konfiguration abgeschaltet.", false, false, Abgeschaltet: true);
         }
 
         var schluessel = (landcode, tag);

@@ -154,7 +154,14 @@ public sealed class WahlAuskunft(Wahlergebnisse daten, OrtResolver orte, Statist
             hinweise);
     }
 
-    /// <summary>Leer: neueste Wahl. Sonst nach Jahreszahl, nur Nationalratswahlen.</summary>
+    /// <summary>Wörter, die eine andere Wahl als die Nationalratswahl meinen (Wortanfang, nicht irgendwo im Text).</summary>
+    private static readonly string[] AndereWahlen =
+        ["eu", "ep", "europa", "bundespräsident", "bundespraesident", "bp", "bpw", "landtag", "gemeinderat", "bürgermeister", "buergermeister"];
+
+    /// <summary>
+    /// Leer oder ohne Jahreszahl ("neueste", "Nationalratswahl"): neueste Wahl; "vorige" o. ä.: die davor.
+    /// Sonst nach Jahreszahl, nur Nationalratswahlen.
+    /// </summary>
     public Wahl? WaehleWahl(string? wahl)
     {
         if (string.IsNullOrWhiteSpace(wahl))
@@ -168,14 +175,20 @@ public sealed class WahlAuskunft(Wahlergebnisse daten, OrtResolver orte, Statist
             return genau;
         }
 
-        var istAndereWahl = new[] { "eu", "europa", "bundespräsident", "bundespraesident", "bpw", "landtag", "gemeinderat", "bürgermeister" }
-            .Any(w => text.Contains(w, StringComparison.Ordinal));
+        var woerter = text.Split(text.Where(z => !char.IsLetterOrDigit(z)).Distinct().ToArray(), StringSplitOptions.RemoveEmptyEntries);
+        var istAndereWahl = woerter.Any(w => AndereWahlen.Any(a => a.Length <= 3 ? w == a || w == a + "wahl" : w.StartsWith(a, StringComparison.Ordinal)));
         if (istAndereWahl)
         {
             return null;
         }
 
         var jahr = new string(text.Where(char.IsDigit).ToArray());
+        if (jahr.Length == 0)
+        {
+            var vorige = woerter.Any(w => w.StartsWith("vorig", StringComparison.Ordinal) || w.StartsWith("vorletzt", StringComparison.Ordinal) || w.StartsWith("vorherig", StringComparison.Ordinal));
+            return vorige ? daten.Wahlen.ElementAtOrDefault(1) : daten.Wahlen[0];
+        }
+
         return daten.Wahlen.FirstOrDefault(w => w.Wahltag.Year.ToString(CultureInfo.InvariantCulture) == jahr);
     }
 

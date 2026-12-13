@@ -113,8 +113,14 @@ public sealed class Lawinenregionen
             return mitte is null ? [] : [new Regionsanteil(mitte, 1)];
         }
 
+        // Die Region des Mittelpunkts bleibt, auch wenn kein Rasterpunkt in ihr liegt (schmaler Zipfel).
+        if (mitte is not null && !zaehler.ContainsKey(mitte))
+        {
+            zaehler[mitte] = 0;
+        }
+
         return zaehler
-            .Select(z => new Regionsanteil(z.Key, (double)z.Value / innen))
+            .Select(z => new Regionsanteil(z.Key, Math.Max((double)z.Value / innen, z.Key == mitte ? 0.01 : 0)))
             .Where(a => a.Anteil >= MindestAnteil || a.Region == mitte)
             .OrderByDescending(a => a.Anteil)
             .ToList();

@@ -36,8 +36,10 @@ DSGVO).
 ### Was der Server an Dritte sendet
 
 - **GeoSphere Austria:** die Koordinate des abgefragten Ortes, auf 0,01° gerundet (etwa 1 km).
-  Standard ist der Mittelpunkt der Gemeinde. Die Anfrage kommt vom Server, nicht von Ihnen;
-  GeoSphere erfährt nicht, wer gefragt hat.
+  Standard ist der Mittelpunkt der Gemeinde. Für die Schneelage zusätzlich die Kennungen von bis zu
+  acht Messstationen im Umkreis von 30 km um diesen Punkt; auch sie lassen auf die ungefähre Gegend
+  schließen. Die Liste aller Klimastationen wird höchstens einmal am Tag ohne Ortsbezug abgerufen.
+  Die Anfrage kommt vom Server, nicht von Ihnen; GeoSphere erfährt nicht, wer gefragt hat.
 - **eHYD (gis.lfrz.gv.at):** höchstens einmal pro Stunde der Abruf des gesamten Pegelbestands, ohne
   Bezug zu einer einzelnen Anfrage.
 - **lawinen.report (avalanche.report):** der Abruf des Lawinenberichts für ganz Tirol bzw. Kärnten,
@@ -127,8 +129,10 @@ The legal basis is the legitimate interest in operating the service securely (Ar
 ### What the server sends to third parties
 
 - **GeoSphere Austria:** the coordinate of the requested place, rounded to 0.01° (about 1 km). By
-  default this is the centre of the municipality. The request comes from the server, not from you;
-  GeoSphere does not learn who asked.
+  default this is the centre of the municipality. For snow depth, also the identifiers of up to eight
+  weather stations within 30 km of that point; they, too, indicate the approximate area. The list of
+  all climate stations is downloaded at most once a day without reference to a place. The request
+  comes from the server, not from you; GeoSphere does not learn who asked.
 - **eHYD (gis.lfrz.gv.at):** at most once per hour, a download of the complete set of current water
   levels, unrelated to any individual request.
 - **lawinen.report (avalanche.report):** a download of the avalanche bulletin for all of Tyrol or

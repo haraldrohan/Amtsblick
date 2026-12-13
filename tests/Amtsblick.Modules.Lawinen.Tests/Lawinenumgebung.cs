@@ -53,6 +53,9 @@ public sealed class Lawinenumgebung
     /// <summary>Antwortet auf If-None-Match mit 304, wenn das ETag passt.</summary>
     public string ETag { get; set; } = "\"abc\"";
 
+    /// <summary>Verschiebt die Berichte in Archivdateien um so viele Tage gegenüber dem Ordnerdatum.</summary>
+    public int ArchivVersatz { get; set; }
+
     /// <summary>Hält die Antwort zurück, bis die Aufgabe abgeschlossen wird.</summary>
     public TaskCompletionSource? Sperre { get; set; }
 
@@ -116,7 +119,7 @@ public sealed class Lawinenumgebung
                 return new HttpResponseMessage(HttpStatusCode.NotFound);
             }
 
-            json = Bericht(land, abstand);
+            json = Bericht(land, abstand + ArchivVersatz);
         }
 
         var antwort = Fixture.Antwort(json);
