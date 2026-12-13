@@ -31,7 +31,7 @@ denen jeder Beitrag gemessen wird.
 
 ## Ein neues Modul
 
-Ein Modul folgt dem Muster von `Amtsblick.Modules.Wetter`, `Amtsblick.Modules.Wasser` und `Amtsblick.Modules.Lawinen`:
+Ein Modul folgt dem Muster von `Amtsblick.Modules.Wetter`, `Amtsblick.Modules.Wasser`, `Amtsblick.Modules.Lawinen` und `Amtsblick.Modules.Wahlen` (ohne Abruf, Daten im Modul):
 
 - eigenes Projekt `src/Amtsblick.Modules.<Name>` mit Adapter (HTTP und Parser), Dienst (Cache,
   Abrufmuster), Auskunft (baut die Antworten) und Tools (MCP-Attribute);

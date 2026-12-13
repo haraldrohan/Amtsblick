@@ -199,7 +199,7 @@ Befunde:
 ## Wahlergebnisse und Parlament (Vorab-Prüfung)
 
 Geprüft am 13. Dezember 2026, vor möglichen Tools `wahlergebnis(ort, wahl)`, `parlament_suche` und
-`gesetzwerdung`. Noch nicht eingebaut.
+`gesetzwerdung`. Eingebaut: `wahlergebnis` für die Nationalratswahlen 2024 und 2019 (Modul Wahlen).
 
 ### Wahlergebnisse (BMI)
 
@@ -225,8 +225,17 @@ Geprüft am 13. Dezember 2026, vor möglichen Tools `wahlergebnis(ort, wahl)`, `
   diese Gemeinde zu summieren und das zu vermerken.
 - **Abruf:** Dateien, keine API; die Ergebnisse ändern sich nicht mehr. Passt als beiliegende Daten
   wie die Lawinenregionen (per Skript erzeugt), ohne Abruf zur Laufzeit.
-- **Folgen für ein Tool:** `wahlergebnis(ort, wahl)` für Nationalratswahl 2013–2024 und EU-Wahl
-  2014/2019; neuere EU-Wahl und Bundespräsidentenwahl nur, wenn das BMI sie mit Lizenz veröffentlicht.
+- **Nachprüfung beim Bau (13.12.2026):** Die Lizenz ist je Datensatz verschieden. NRW 2013, NRW 2017
+  und EU-Wahl 2014 stehen unter CC BY 3.0 AT, NRW 2019 hat bei keiner Ressource eine Lizenzangabe,
+  EU-Wahl 2019 ist als „Vorläufiges Ergebnis" beschrieben. NRW 2013 und EU-Wahl 2014 haben zudem den
+  Gemeindestand vor der steirischen Strukturreform 2015, NRW 2017 mehrere seither zusammengelegte
+  Gemeinden in Oberösterreich.
+- **Eingebaut:** NRW 2024 (`wahl_20241003_214746.csv`) und NRW 2019 aus dem „Vergleichswahlfile NRW 2019 -
+  2024 inkl. Wahlkarten (NEU)_V2.csv" – beide im Datensatz von 2024 unter CC BY 4.0, endgültig und
+  auf dem Gemeindestand von 2024. Die CSV hat keine Kopfzeile; die Parteien stehen in der gleichnamigen
+  XLSX. Bei der NRW 2019 wurden viele Wahlkarten im Bezirk ausgezählt (Innsbruck: 61.175 Stimmen in
+  der Bezirkszeile, 46.195 in der Gemeindezeile); deshalb gilt bei Statutarstädten und Wiener Bezirken
+  die Bezirkszeile, sonst nennt die Antwort die Wahlkartenstimmen des Bezirks gesondert.
 
 ### Parlament (Open Data der Parlamentsdirektion)
 

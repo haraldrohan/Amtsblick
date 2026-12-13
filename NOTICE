@@ -77,6 +77,20 @@ ihrer Daten.
                 src/Amtsblick.Modules.Lawinen/Daten/lawinenregionen.json, erzeugt mit
                 scripts/lawinenregionen.py (Koordinaten auf 5 Nachkommastellen gerundet).
 
+7. Bundesministerium für Inneres (BMI) – Ergebnisse der Nationalratswahl 2024
+   Datensatz:   "Ergebnisse der Nationalratswahl 2024 (BMI)" auf data.gv.at
+                https://www.data.gv.at/katalog/dataset/e40e3b00-1a98-4338-acb7-42547e6fee55
+                Dateien: wahl_20241003_214746.csv (NRW 2024),
+                Vergleichswahlfile NRW 2019 - 2024 inkl. Wahlkarten (NEU)_V2.csv (NRW 2019),
+                Parteien_Reihung_NRW2024.csv (Parteinamen)
+   Lizenz:      CC BY 4.0 (je Ressource in den Metadaten angegeben)
+   Vermerk:     Datenquelle: Bundesministerium für Inneres (BMI)
+                (ein Wortlaut ist nicht vorgeschrieben; genannt wird der Herausgeber)
+   Verwendung:  src/Amtsblick.Modules.Wahlen/Daten/wahlergebnisse.json, erzeugt mit scripts/wahlergebnisse.py
+   Bearbeitung: Gemeinden, die nach der Wahl zusammengelegt wurden, zusammengezählt (Fürstenfeld und
+                Söchau); in den Antworten Anteile in Prozent der gültigen Stimmen berechnet, bei
+                Statutarstädten und Wiener Bezirken die Bezirkszeile samt Wahlkarten verwendet.
+
 Testdaten: Die Dateien unter tests/Fixtures und tests/*/Fixtures sind gespeicherte Antworten bzw.
 Ausschnitte der oben genannten Dienste (abgerufen am 2. Oktober 2026). Sie stehen unter CC BY 4.0 der
 jeweiligen Quelle mit dem dort genannten Vermerk, nicht unter der MIT-Lizenz. Bearbeitung:

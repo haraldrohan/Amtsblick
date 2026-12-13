@@ -1,6 +1,7 @@
 using Amtsblick.Core;
 using Amtsblick.Core.Http;
 using Amtsblick.Modules.Lawinen;
+using Amtsblick.Modules.Wahlen;
 using Amtsblick.Modules.Wasser;
 using Amtsblick.Modules.Wetter;
 using ModelContextProtocol.AspNetCore;
@@ -11,7 +12,7 @@ namespace Amtsblick.Server;
 public static class ServerRegistrierung
 {
     public const string Kurzbeschreibung =
-        "Amtliche österreichische Daten nach Ort: Wetter (GeoSphere Austria), Pegel (eHYD) und Lawinenberichte (Tirol, Kärnten). "
+        "Amtliche österreichische Daten nach Ort: Wetter (GeoSphere Austria), Pegel (eHYD), Lawinenberichte (Tirol, Kärnten) und Wahlergebnisse (BMI). "
         + ToolAntwort.Pflichthinweis;
 
     /// <summary>
@@ -36,7 +37,7 @@ public static class ServerRegistrierung
                 o.ServerInstructions =
                     ToolAntwort.Pflichthinweis
                     + " Amtliche österreichische Daten nach Ort: Wetter (GeoSphere Austria), Pegel (eHYD) und Lawinenberichte "
-                    + "der Lawinenwarndienste Tirol und Kärnten (lawinen.report). "
+                    + "der Lawinenwarndienste Tirol und Kärnten (lawinen.report), dazu Ergebnisse der Nationalratswahlen (BMI). "
                     + "Orte sind Gemeinden; mehrdeutige Namen beantwortet der Server mit der Liste der Kandidaten. "
                     + "Jede Antwort endet in der Zusammenfassung mit dem Quellenvermerk des Datengebers samt Lizenz "
                     + "CC BY 4.0; die Lizenz verlangt, ihn bei Weitergabe der Daten wörtlich zu nennen. "
@@ -61,6 +62,12 @@ public static class ServerRegistrierung
         {
             services.AddLawinenModul(konfiguration);
             mcp.WithTools<LawinenTools>();
+        }
+
+        if (konfiguration.GetValue(WahlenOptionen.Abschnitt + ":Aktiv", true))
+        {
+            services.AddWahlenModul(konfiguration);
+            mcp.WithTools<WahlTools>();
         }
 
         return mcp;

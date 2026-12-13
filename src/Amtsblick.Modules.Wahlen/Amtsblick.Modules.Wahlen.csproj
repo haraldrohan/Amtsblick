@@ -1,0 +1,18 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <ItemGroup>
+    <ProjectReference Include="..\Amtsblick.Core\Amtsblick.Core.csproj" />
+  </ItemGroup>
+
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+  </PropertyGroup>
+
+  <!-- Wahlergebnisse des BMI (CC BY 4.0), erzeugt mit scripts/wahlergebnisse.py. -->
+  <ItemGroup>
+    <EmbeddedResource Include="Daten\wahlergebnisse.json" LogicalName="wahlergebnisse.json" />
+  </ItemGroup>
+
+</Project>

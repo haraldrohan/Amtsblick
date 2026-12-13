@@ -26,6 +26,7 @@
   <ItemGroup>
     <ProjectReference Include="..\Amtsblick.Core\Amtsblick.Core.csproj" />
     <ProjectReference Include="..\Amtsblick.Modules.Lawinen\Amtsblick.Modules.Lawinen.csproj" />
+    <ProjectReference Include="..\Amtsblick.Modules.Wahlen\Amtsblick.Modules.Wahlen.csproj" />
     <ProjectReference Include="..\Amtsblick.Modules.Wasser\Amtsblick.Modules.Wasser.csproj" />
     <ProjectReference Include="..\Amtsblick.Modules.Wetter\Amtsblick.Modules.Wetter.csproj" />
   </ItemGroup>

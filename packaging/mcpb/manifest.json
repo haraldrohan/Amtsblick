@@ -4,7 +4,7 @@
   "display_name": "Amtsblick",
   "version": "@VERSION@",
   "description": "Wetter, Pegel und Lawinenberichte je Gemeinde in Österreich. Privates Projekt, kein Behördenangebot.",
-  "long_description": "Amtsblick verknüpft amtliche österreichische Daten über den Ort: Wetterprognose und Nowcast der GeoSphere Austria, aktuelle Pegelstände des Hydrographischen Dienstes (eHYD) und in Tirol und Kärnten den Lawinenbericht der Lawinenwarndienste (lawinen.report), jeweils für eine Gemeinde.\n\nAmtsblick ist ein privates Open-Source-Projekt und kein offizielles Angebot einer Behörde. Die Antworten sind keine amtlichen Warnungen und kein amtlicher Lawinenbericht; maßgeblich sind die Warndienste von GeoSphere Austria und der Länder.\n\nAlle Daten stehen unter CC BY 4.0, die Grenzen der Lawinenregionen unter CC0 1.0. Jede Antwort nennt Quelle, Lizenz und Bearbeitung.\n\nBeim ersten Start lädt Amtsblick einmalig die Gemeindegrenzen der Statistik Austria (rund 90 MB Download, 60 MB auf der Platte). Das dauert ein bis zwei Minuten.",
+  "long_description": "Amtsblick verknüpft amtliche österreichische Daten über den Ort: Wetterprognose und Nowcast der GeoSphere Austria, aktuelle Pegelstände des Hydrographischen Dienstes (eHYD) und in Tirol und Kärnten den Lawinenbericht der Lawinenwarndienste (lawinen.report), dazu die Ergebnisse der Nationalratswahlen 2024 und 2019 (BMI), jeweils für eine Gemeinde.\n\nAmtsblick ist ein privates Open-Source-Projekt und kein offizielles Angebot einer Behörde. Die Antworten sind keine amtlichen Warnungen und kein amtlicher Lawinenbericht; maßgeblich sind die Warndienste von GeoSphere Austria und der Länder.\n\nAlle Daten stehen unter CC BY 4.0, die Grenzen der Lawinenregionen unter CC0 1.0. Jede Antwort nennt Quelle, Lizenz und Bearbeitung.\n\nBeim ersten Start lädt Amtsblick einmalig die Gemeindegrenzen der Statistik Austria (rund 90 MB Download, 60 MB auf der Platte). Das dauert ein bis zwei Minuten.",
   "author": {
     "name": "Amtsblick-Mitwirkende",
     "url": "https://github.com/haraldrohan/Amtsblick"
@@ -50,7 +50,8 @@
     { "name": "pegel_an_gewaesser", "description": "Alle Pegelmessstellen eines Gewässers" },
     { "name": "hochwasserlage", "description": "Messstellen ab erhöhter Wasserführung, nach Stufe" },
     { "name": "lawinenlage", "description": "Lawinenbericht für Tirol und Kärnten nach Gemeinde oder Region" },
-    { "name": "schneelage", "description": "Schneehöhe laut Modell SNOWGRID und an nahen Messstationen" }
+    { "name": "schneelage", "description": "Schneehöhe laut Modell SNOWGRID und an nahen Messstationen" },
+    { "name": "wahlergebnis", "description": "Ergebnis der Nationalratswahl 2024 oder 2019 in einer Gemeinde" }
   ],
   "compatibility": {
     "platforms": ["@PLATFORM@"]

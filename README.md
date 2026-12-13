@@ -36,6 +36,7 @@ demselben Muster.
 | `hochwasserlage(bundesland?)` | Messstellen ab erhöhter Wasserführung, nach Stufe gruppiert |
 | `lawinenlage(ort, datum?)` | Lawinenbericht für Gemeinde, Koordinate oder Lawinenregion in Tirol und Kärnten: Gefahrenstufen, Lawinenprobleme, Originaltexte, Link |
 | `schneelage(ort)` | Schneehöhe laut Modell SNOWGRID am Ort und an den nächsten Klimastationen (Handmessung oder Schneepegel, Neuschnee), mit Datum |
+| `wahlergebnis(ort, wahl?)` | Ergebnis der Nationalratswahl 2024 oder 2019 in einer Gemeinde: Stimmen und Anteile je Partei, Vergleich mit Bundesland, Österreich und voriger Wahl |
 
 `ort` ist ein Gemeindename (auch mit Tippfehler, „St." und „Sankt" sind gleichwertig), optional mit
 Zusatz `"Name, Bundesland"`, eine fünfstellige GKZ oder eine Koordinate `"Breite, Länge"`. Ist ein
@@ -218,11 +219,18 @@ nutzbar, sofern die Namensnennung erfolgt. Die Daten bleiben unter der Lizenz de
 | [eHYD](https://ehyd.gv.at) (Rechteinhaber: BMLUK und Bundesländer) | `i000501:pegel_aktuell` | Datenquelle: [ehyd.gv.at](https://ehyd.gv.at) | [INSPIRE-Metadaten](https://geoportal.inspire.gv.at/metadatensuche/inspire/api/records/6a67faa7-3ad7-4faf-91e9-17a518d10685) |
 | Lawinenwarndienst Tirol über [lawinen.report](https://lawinen.report) | Lawinenbericht CAAML v6 (`AT-07`) | Lawinenwarndienst des Landes Tirol | [Open Data, lawinen.report](https://lawinen.report/more/open-data) |
 | Lawinenwarndienst Kärnten über [lawinen.report](https://lawinen.report) | Lawinenbericht CAAML v6 (`AT-02`) | Lawinenwarndienst Kärnten, Amt der Kärntner Landesregierung | [Open Data, lawinen.report](https://lawinen.report/more/open-data) |
+| Bundesministerium für Inneres | [Ergebnisse der Nationalratswahl 2024 (BMI)](https://www.data.gv.at/katalog/dataset/e40e3b00-1a98-4338-acb7-42547e6fee55) | Datenquelle: Bundesministerium für Inneres (BMI) | CC BY 4.0 laut data.gv.at; kein Wortlaut vorgeschrieben |
 
 Die Grenzen der Lawinenregionen (EAWS-Mikroregionen, [gitlab.com/eaws/eaws-regions](https://gitlab.com/eaws/eaws-regions))
 stehen unter [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/deed.de) und liegen dem Modul
 bei (erzeugt mit `scripts/lawinenregionen.py`). Lawinenberichte anderer Bundesländer sind nicht
 eingebunden, weil für sie keine offene Lizenz ausgewiesen ist.
+
+Die Wahlergebnisse liegen dem Modul bei (erzeugt mit `scripts/wahlergebnisse.py`); zur Laufzeit wird
+nichts abgerufen. Eingebunden sind die Nationalratswahlen 2024 und 2019 aus dem Datensatz von 2024.
+Nicht eingebunden sind die EU-Wahl 2024 und die Bundespräsidentenwahl 2022, weil das BMI sie ohne
+offene Lizenz veröffentlicht, sowie ältere Wahlen (andere Lizenzversion, früherer Gemeindestand bzw.
+nur vorläufiges Ergebnis).
 
 Die Pflichten aus CC BY 4.0 erfüllt jede Antwort zweifach: am Ende der Zusammenfassung steht der
 Vermerk mit Lizenz, Link zum Lizenztext und dem Zusatz, dass die Daten umgerechnet und zusammengefasst
@@ -242,12 +250,17 @@ Wortlaut, Lizenz mit Link zum Lizenztext, Link zur Quelle und die Angabe, was Am
   Die Texte des Berichts bleiben unverändert und stehen getrennt von der Aufbereitung im Feld
   `originaltext`; jede Antwort verlinkt den Originalbericht. So verlangt es der Grundsatz
   „Integrität der Originaldaten" der Open-Data-Bedingungen von lawinen.report.
+- Wahlergebnisse: Auswahl nach Gemeinde, Anteile in Prozent der gültigen Stimmen berechnet; bei
+  Statutarstädten und Wiener Bezirken die Bezirkszeile samt Wahlkarten verwendet; Fürstenfeld und
+  Söchau (2025 zusammengelegt) zusammengezählt.
 
 Wer Antworten weitergibt oder veröffentlicht, übernimmt diese Angaben. Dazu trägt jede Wetter-Antwort
 den Hinweis „Keine amtliche Unwetterwarnung.", jede Pegel-Antwort „Keine amtliche Warnung.
 Maßgeblich sind die Warndienste des Landes." und jede Lawinen-Antwort „Kein amtlicher Lawinenbericht
 von Amtsblick. Maßgeblich ist der Lawinenbericht des zuständigen Lawinenwarndienstes." Jede Schnee-Antwort
-trägt „Keine Aussage über Lawinengefahr oder die Befahrbarkeit von Pisten, Loipen und Wegen."
+trägt „Keine Aussage über Lawinengefahr oder die Befahrbarkeit von Pisten, Loipen und Wegen.", jede
+Wahl-Antwort „Ergebnis laut Open-Data-Datensatz des BMI; maßgeblich ist das von der Bundeswahlbehörde
+verlautbarte Ergebnis."
 
 ## Limits und Abrufmuster
 
