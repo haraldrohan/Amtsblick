@@ -193,15 +193,16 @@ jobs:
     steps:
       - uses: actions/checkout@v7
 
-      # Die Registry prüft das Paket auf NuGet.org; dort ist es erst nach der Validierung abrufbar.
+      # Die Registry prüft das Paket auf NuGet.org; dort ist es erst nach Validierung und Indizierung
+      # abrufbar. Bei 0.1.5-beta dauerte das über eine Stunde, deshalb bis zu 90 Minuten warten.
       - name: Auf die Validierung bei NuGet.org warten
         run: |
           version="${{ needs.pruefen.outputs.version }}"
-          for i in $(seq 1 60); do
+          for i in $(seq 1 180); do
             curl -fsS https://api.nuget.org/v3-flatcontainer/amtsblick/index.json | grep -q "\"${version,,}\"" && exit 0
             sleep 30
           done
-          echo "Paket nach 30 Minuten noch nicht auf NuGet.org verfügbar"; exit 1
+          echo "Paket nach 90 Minuten noch nicht auf NuGet.org verfügbar"; exit 1
 
       - name: mcp-publisher laden
         run: |
