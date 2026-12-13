@@ -1,14 +1,15 @@
 
 # Auslieferung bis zum Nutzer
 
-Stand: 3. Oktober 2026. Dieses Dokument hält fest, was für die Auslieferung vorbereitet ist, was
+Stand: 13. Dezember 2026 (zuerst 3. Oktober 2026). Dieses Dokument hält fest, was für die Auslieferung vorbereitet ist, was
 noch eine Entscheidung braucht und wie die Erstveröffentlichung abläuft.
 
 **Seit 4. Oktober 2026 veröffentlicht:** das NuGet-Paket `Amtsblick`, der Eintrag
 `io.github.haraldrohan/amtsblick` in der MCP Registry, das GitHub-Release mit Programmdateien und
 MCP Bundles und der gehostete Server unter `https://amtsblick.aicodelabs.dev` (Azure Container Apps,
-Region Österreich). Der Connector ist in claude.ai mit den Fragen zu Steyr geprüft. Offen sind die Installation des Bundles in
-Claude Desktop und die Einreichung im Connectors-Verzeichnis.
+Region Österreich). Der Connector ist in claude.ai mit den Fragen zu Steyr geprüft. Seit 13. Dezember
+2026 steht er im Connectors-Verzeichnis von Claude. Aktuell ist `0.1.5-beta` mit elf Tools (dazu
+Lawinenberichte, Schneelage und Wahlergebnisse). Offen ist die Installation des Bundles in Claude Desktop.
 
 ## Stand je Schritt
 
@@ -22,7 +23,7 @@ Claude Desktop und die Einreichung im Connectors-Verzeichnis.
 | 6 Einbindung dokumentiert | README | – |
 | 7 Release-Automatik | Workflow `release.yml` samt Deployment nach Azure | Lauf für `v0.1.0-beta`: alle neun Schritte erfolgreich, zwei davon nach Korrektur der Einrichtung |
 | 8 Erstveröffentlichung | erfolgt am 4. Oktober 2026 mit `v0.1.0-beta` | Nachprüfung im Workflow: Registry-Eintrag abrufbar |
-| 9 Connectors-Verzeichnis | am 4. Oktober 2026 vom Projektinhaber eingereicht (Stand des Servers: `0.1.3-beta`); Prüfung durch Anthropic steht aus | – |
+| 9 Connectors-Verzeichnis | eingereicht am 4. Oktober 2026, nach „Änderungen angefordert" (fehlendes Logo) neu eingereicht am 13. Dezember 2026, genehmigt und vom Projektinhaber veröffentlicht am 13. Dezember 2026 (Stand des Eintrags: `0.1.4-beta`, acht Tools); Bearbeitung für `0.1.5-beta` vorbereitet, Texte unten | Prüfung durch Anthropic |
 
 ## Abweichungen vom Zusatzauftrag
 
@@ -160,38 +161,47 @@ GitHub-Release verteilt.
 
 **Name** (höchstens 100 Zeichen): Amtsblick
 
-**Einzeiler** (höchstens 200 Zeichen):
-Weather forecasts and river gauge levels for Austrian municipalities, from official open data.
-Private open-source project, not an official government service.
+**Einzeiler** (höchstens 200 Zeichen; Stand `0.1.5-beta`):
+Weather, river gauges, snow depth, avalanche bulletins and election results for Austrian municipalities,
+from official open data. Private open-source project, not a government service.
 
-**Beschreibung** (höchstens 2000 Zeichen):
+**Beschreibung** (höchstens 2000 Zeichen; Stand `0.1.5-beta`):
 
 > Amtsblick connects official Austrian open data by place. Ask about a municipality and get the
-> weather forecast, a 15-minute precipitation nowcast and current river gauge levels, each with its
-> source, licence and timestamp.
+> weather forecast, a 15-minute precipitation nowcast, current river gauge levels, snow depth, the
+> avalanche bulletin (Tyrol and Carinthia) and results of the National Council elections, each with
+> its source, licence and timestamp.
 >
-> Data sources: GeoSphere Austria (forecast and nowcast), eHYD, the Austrian hydrographic service
-> (current gauge levels with the flood stage assigned by the authority), and Statistik Austria
-> (municipal boundaries). All data is licensed under CC BY 4.0; every answer names the source and
+> Data sources: GeoSphere Austria (forecast, nowcast, SNOWGRID snow model and climate stations), eHYD,
+> the Austrian hydrographic service (current gauge levels with the flood stage assigned by the
+> authority), the avalanche warning services of Tyrol and Carinthia via lawinen.report (bulletin texts
+> unchanged, with a link to the original), the Federal Ministry of the Interior (National Council
+> elections 2024 and 2019 by municipality) and Statistik Austria (municipal boundaries). All data is
+> licensed under CC BY 4.0, avalanche region boundaries under CC0; every answer names the source and
 > states how the data was processed.
 >
 > Amtsblick is a private open-source project and not an official service of any public authority.
-> Its answers are not official weather or flood warnings. The tools respond in German.
+> Its answers are not official weather or flood warnings and not an official avalanche bulletin.
+> The tools respond in German.
 >
 > No account is required. The connector only reads public data and stores no requests.
 
 **Kategorien:** Wetter, Daten, Behörden und öffentlicher Sektor (je nach Auswahl im Portal)
 
 **Anwendungsfälle:** Wetter für eine Gemeinde abfragen; Niederschlag der nächsten Stunden; Pegel in
-der Nähe eines Ortes oder an einem Fluss; Überblick über die Hochwasserlage; Gemeinde, Bezirk und
-Bundesland zu einem Namen oder einer Koordinate finden.
+der Nähe eines Ortes oder an einem Fluss; Überblick über die Hochwasserlage; Lawinengefahr für einen
+Ort in Tirol oder Kärnten; Schneehöhe an einem Ort; Ergebnis der Nationalratswahl in einer Gemeinde;
+Gemeinde, Bezirk und Bundesland zu einem Namen oder einer Koordinate finden.
+
+**Tools im Eintrag:** `ort_finden`, `quellen`, `wetter_prognose`, `niederschlag_jetzt`, `lage_am_ort`,
+`pegel_in_der_naehe`, `pegel_an_gewaesser`, `hochwasserlage`, `lawinenlage`, `schneelage`, `wahlergebnis`.
 
 **Liest oder schreibt:** nur lesend.
 
 **Datenverarbeitung:** Schnittstellen Dritter, die der Betreiber nicht kontrolliert (öffentliche
 Open-Data-Dienste unter CC BY 4.0); keine Gesundheitsdaten, keine gesponserten Inhalte.
 
-### Testanleitung für Prüfer (zehn Minuten)
+### Testanleitung für Prüfer (fünfzehn Minuten; Stand `0.1.5-beta`)
 
 1. Add the connector by URL; no sign-in is needed.
 2. Ask: "Regnet es heute Abend in Steyr?" Expect `wetter_prognose` with temperatures, precipitation
@@ -200,8 +210,20 @@ Open-Data-Dienste unter CC BY 4.0); keine Gesundheitsdaten, keine gesponserten I
    (Ortskai)", a value, the stage and the note "Datenquelle: ehyd.gv.at".
 4. Ask: "Wie wird das Wetter in St. Johann?" Expect a list of eight municipalities to choose from.
 5. Ask: "Gibt es gerade irgendwo Hochwasser?" Expect `hochwasserlage`.
-6. Ask: "Woher stammen die Daten?" Expect `quellen` with three sources and licences.
-7. The remaining tools are `ort_finden`, `niederschlag_jetzt`, `lage_am_ort` and `pegel_an_gewaesser`;
-   example questions are in each tool description.
+6. Ask: "Wie ist die Lawinengefahr in Sölden?" Expect `lawinenlage` with the danger level by
+   elevation, the avalanche problems, the bulletin texts unchanged, a link to the original bulletin
+   and the note "Lawinenwarndienst des Landes Tirol". Outside the avalanche season (roughly
+   December to April) the answer says that no current bulletin is available.
+7. Ask: "Wie viel Schnee liegt in St. Anton am Arlberg?" Expect `schneelage` with the modelled snow
+   depth at the municipality, measurements from up to three nearby stations with altitude and date,
+   and the note "Datenquelle: GeoSphere Austria".
+8. Ask: "Wie hat Graz bei der Nationalratswahl 2024 gewählt?" Expect `wahlergebnis` with the share of
+   each party, the 2019 comparison, the turnout and the note "Datenquelle: Bundesministerium für
+   Inneres (BMI)". Asking for "EU-Wahl 2024" returns an explanation that this election is not
+   included because it is published without an open licence.
+9. Ask: "Woher stammen die Daten?" Expect `quellen` with six sources, their datasets and licences.
+10. The remaining tools are `ort_finden`, `niederschlag_jetzt`, `lage_am_ort` and `pegel_an_gewaesser`;
+    example questions are in each tool description.
 
-All tools are read-only. Gauge data is refreshed at most once per hour.
+All tools are read-only. Gauge data is refreshed at most once per hour; election results are
+included in the server and need no request to a third party.
