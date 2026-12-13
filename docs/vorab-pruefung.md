@@ -162,6 +162,40 @@ Befunde und Folgen:
   Salzburg, Steiermark, Oberösterreich und Niederösterreich: Für deren Lawinenberichte ist keine
   offene Lizenz ausgewiesen. Das Tool sagt das für Orte dort und verweist auf https://www.avalanches.org.
 
+## Schneelage (Vorab-Prüfung)
+
+Geprüft am 13. Dezember 2026, vor einem möglichen Modul Schnee. Noch nicht eingebaut.
+
+| Datensatz | Inhalt | Aktualisierung | Lizenz |
+|---|---|---|---|
+| `snowgrid_cl-v2-1d-1km` ([DOI](https://doi.org/10.60669/fsxx-6977)) | Schneehöhe und Wasserwert, Modell SNOWGRID-CL, 1-km-Raster | täglich, Stand bis Vortag | CC BY 4.0 |
+| `klima-v2-1d` | Gesamtschneehöhe (Schneepegel `sh`, Handmessung `sh_manu`), Neuschnee 24 h (`shneu_manu`), Termin 06 UTC | alle 10 Minuten, rückwirkende Korrekturen möglich | CC BY 4.0 |
+| `tawes-v1-10min` ([DOI](https://doi.org/10.60669/5ebv-gm29)) | Schneehöhe aus Schneepegel (`SCHNEE`), 10 Minuten | Echtzeit, ungeprüfte Rohdaten | CC BY 4.0 |
+
+Befunde:
+
+- **Lizenz und Vermerk** wie beim Modul Wetter (GeoSphere Austria, CC BY 4.0, Lizenz je Datensatzseite).
+  Die Abfragen zählen zum selben Kontingent (240 pro Stunde, 5 pro Sekunde).
+- **SNOWGRID:** ein Abruf je Punkt liefert eine Tagesreihe; Beispiel Sölden 12.12.2026: 23 cm. Es ist ein
+  Modellwert für die Rasterzelle des Gemeindemittelpunkts, keine Messung; die Seehöhe der Zelle liefert
+  die API nicht mit.
+- **Klimastationen:** 493 aktive Einträge, jede Station mit langer Reihe doppelt (`COMBINED` und
+  `INDIVIDUAL` mit gleichen Werten); nur `COMBINED` verwenden. Viele Stationen messen keinen Schnee.
+  Schneepegel und Handmessung weichen stark voneinander ab (Pitztaler Gletscher 11.12.: 91 bzw. 162 cm),
+  weil sie an verschiedenen Stellen messen; beide getrennt und benannt ausgeben, nicht vermischen.
+  `-1` bedeutet „kein Schnee", nicht minus 1 cm. Die Handmessung von 7 Uhr liegt am selben Vormittag vor.
+- **10-Minuten-Stationen:** 116 von 284 Stationen melden eine Schneehöhe (Kärnten 27, Tirol 28,
+  Vorarlberg 12, Steiermark 19, Salzburg 10, Oberösterreich 10, Niederösterreich 6, Wien 2, Burgenland 2).
+  Der jüngste Zeitpunkt der Antwort ist für Schnee oft noch leer, und einzelne Stationen hängen
+  zurück; je Station ist der letzte vorhandene Wert samt eigenem Zeitpunkt zu nehmen. Die Werte sind
+  ungeprüft (Dachstein-Gletscher meldete 440 cm); für eine erste Fassung besser weglassen.
+- **Abweichung Schneepegel 10 Minuten zu Handmessung:** Pitztaler Gletscher 83 cm (TAWES) gegen 178 cm
+  (Handmessung) am 13.12. Das bestätigt: Schneehöhen gelten nur für den Messpunkt.
+- **Folgen für ein Tool:** Modellwert am Ort plus gemessene Werte der nächsten Stationen mit Seehöhe und
+  Messart; Hinweis, dass Schneehöhen auf kurze Distanz und mit der Höhe stark schwanken und nichts über
+  Lawinengefahr oder Befahrbarkeit aussagen. Cache: SNOWGRID bis zum nächsten Tag, Stationen 1 Stunde,
+  Schlüssel Koordinate auf 0,01° wie beim Wetter.
+
 ## Ansprechstellen der Datengeber
 
 | Quelle | Kontakt |
