@@ -8,7 +8,7 @@ noch eine Entscheidung braucht und wie die Erstveröffentlichung abläuft.
 `io.github.haraldrohan/amtsblick` in der MCP Registry, das GitHub-Release mit Programmdateien und
 MCP Bundles und der gehostete Server unter `https://amtsblick.aicodelabs.dev` (Azure Container Apps,
 Region Österreich). Der Connector ist in claude.ai mit den Fragen zu Steyr geprüft. Seit 13. Dezember
-2026 steht er im Connectors-Verzeichnis von Claude. Aktuell ist `0.1.5-beta` mit elf Tools (dazu
+2026 steht er im Connectors-Verzeichnis von Claude. Aktuell ist `0.1.6-beta` mit elf Tools (dazu
 Lawinenberichte, Schneelage und Wahlergebnisse). Offen ist die Installation des Bundles in Claude Desktop.
 
 ## Stand je Schritt
