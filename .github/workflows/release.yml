@@ -61,6 +61,9 @@ jobs:
     name: Programmdateien und MCP Bundles
     needs: pruefen
     runs-on: ubuntu-latest
+    # Dauert normal etwa zwei Minuten. Bei 0.1.6-beta blieb das Packwerkzeug (mcpb) nach dem Packen
+    # hängen; so bricht der Job nach 15 Minuten ab und kann neu gestartet werden.
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-dotnet@v6
