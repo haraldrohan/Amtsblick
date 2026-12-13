@@ -148,7 +148,7 @@ gelesen am 3. Oktober 2026. Die Einreichung selbst macht der Projektinhaber übe
 | Dokumentations-URL | vorbereitet: README im Repository |
 | URL der Datenschutzerklärung | erfüllt: `https://amtsblick.aicodelabs.dev/datenschutz` |
 | Support-Kontakt | haraldrohan@outlook.de oder GitHub Issues |
-| Icon | vorhanden: `assets/icon-512.png` |
+| Icon | vorhanden: `assets/icon-512.png` und `assets/icon.png` (transparent), Vorlage `assets/icon.svg` |
 | Testzugang für Prüfer | entfällt: keine Anmeldung; Testanleitung unten |
 | Konto, das einreichen darf | offen: bezahlter Claude-Tarif des Projektinhabers |
 | Verzeichnisbedingungen und -richtlinie akzeptiert, sieben Bestätigungen | bei der Einreichung |
