@@ -231,4 +231,6 @@ jobs:
           curl -fsS "${{ vars.SERVER_URL }}/health" | tee health.json
           grep -q '"status":"bereit"' health.json
           curl -fsS -X POST "${{ vars.SERVER_URL }}/mcp" -H 'Content-Type: application/json' -H 'Accept: application/json, text/event-stream' \
-            -d '{"jsonrpc":"2.0","id":1,"method":"tools/list"}' | grep -o '"name":"[a-z_]*"' | sort -u | wc -l | grep -qx 8
+            -d '{"jsonrpc":"2.0","id":1,"method":"tools/list"}' > tools.txt
+          test "$(grep -o '"name":"[a-z_]*"' tools.txt | sort -u | wc -l)" = 11
+          for tool in lawinenlage schneelage wahlergebnis; do grep -q "\"name\":\"$tool\"" tools.txt; done
