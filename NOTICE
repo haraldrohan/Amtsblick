@@ -4,8 +4,9 @@ Copyright (c) 2026 Amtsblick-Mitwirkende
 Der Quellcode dieses Projekts steht unter der MIT-Lizenz (siehe LICENSE).
 
 Die Daten, die Amtsblick abruft, importiert oder weitergibt, gehören nicht zum Projekt. Sie bleiben
-unter der Lizenz ihrer jeweiligen Quelle, derzeit durchwegs Creative Commons Namensnennung 4.0
-International (CC BY 4.0, https://creativecommons.org/licenses/by/4.0/deed.de).
+unter der Lizenz ihrer jeweiligen Quelle: Creative Commons Namensnennung 4.0 International
+(CC BY 4.0, https://creativecommons.org/licenses/by/4.0/deed.de), die Grenzen der Lawinenregionen
+CC0 1.0 (gemeinfrei).
 
 Wer Antworten von Amtsblick weitergibt oder veröffentlicht, muss nach CC BY 4.0 den Vermerk der Quelle
 wörtlich, die Lizenz mit Link auf ihren Text und die Angabe zur Bearbeitung übernehmen. Jede
@@ -46,10 +47,39 @@ ihrer Daten.
    Bearbeitung: Statuscode (gesamtcode) in Lage, Tendenz und Aktualität übersetzt, jeder Messstelle
                 Gemeinde und Entfernung zugeordnet, Auswahl nach Ort, Gewässer oder Stufe.
 
+4. Lawinenwarndienst Tirol – Lawinenbericht über lawinen.report (Euregio Lawinen.report)
+   Datensatz:   Lawinenbericht CAAML v6, Region AT-07
+   Lizenz:      CC BY 4.0, auch kommerziell
+   Vermerk:     Lawinenwarndienst des Landes Tirol
+   Link:        https://lawinen.report
+   Grundlage:   https://lawinen.report/more/open-data (Open-Data-Bedingungen, Stand 19. November 2026)
+   Bearbeitung: Berichte nach Gemeinde, Koordinate oder Region ausgewählt; Gefahrenstufen,
+                Lawinenprobleme, Expositionen und Tageszeiten aus den Codes ins Deutsche übertragen;
+                HTML-Zeilenumbrüche umgesetzt. Die Texte des Berichts sind unverändert und getrennt
+                von der Aufbereitung ausgewiesen; jede Antwort verlinkt den Originalbericht.
+
+5. Lawinenwarndienst Kärnten – Lawinenbericht über lawinen.report
+   Datensatz:   Lawinenbericht CAAML v6, Region AT-02
+   Lizenz:      CC BY 4.0, auch kommerziell
+   Vermerk:     Lawinenwarndienst Kärnten, Amt der Kärntner Landesregierung
+   Link:        https://lawinen.report
+   Grundlage:   https://lawinen.report/more/open-data (Open-Data-Bedingungen, Stand 19. November 2026)
+   Bearbeitung: wie unter 4.
+
+6. EAWS – Mikroregionen der europäischen Lawinenwarndienste
+   Quelle:      https://gitlab.com/eaws/eaws-regions
+   Lizenz:      CC0 1.0 (https://creativecommons.org/publicdomain/zero/1.0/deed.de)
+   Verwendung:  Grenzen der Lawinenregionen von Tirol (AT-07) und Kärnten (AT-02) in
+                src/Amtsblick.Modules.Lawinen/Daten/lawinenregionen.json, erzeugt mit
+                scripts/lawinenregionen.py (Koordinaten auf 5 Nachkommastellen gerundet).
+
 Testdaten: Die Dateien unter tests/Fixtures und tests/*/Fixtures sind gespeicherte Antworten bzw.
 Ausschnitte der oben genannten Dienste (abgerufen am 2. Oktober 2026). Sie stehen unter CC BY 4.0 der
 jeweiligen Quelle mit dem dort genannten Vermerk, nicht unter der MIT-Lizenz. Bearbeitung:
-tests/Fixtures/gemeinden-steyr.geojson ist ein Ausschnitt (drei Gemeinden) aus OGDEXT_GEM_1.
+tests/Fixtures/gemeinden-steyr.geojson ist ein Ausschnitt (drei Gemeinden) aus OGDEXT_GEM_1,
+tests/Fixtures/gemeinden-lawinen.geojson ein Ausschnitt (sieben Gemeinden) daraus. Die Lawinenberichte
+unter tests/Amtsblick.Modules.Lawinen.Tests/Fixtures wurden am 13. Dezember 2026 abgerufen und
+stehen unter CC BY 4.0 mit den Vermerken unter 4. und 5.
 
 Verwendete Bibliotheken (eigene Lizenzen, mit MIT vereinbar):
    ModelContextProtocol, ModelContextProtocol.AspNetCore (Apache-2.0)

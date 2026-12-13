@@ -1,0 +1,18 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+
+  <ItemGroup>
+    <ProjectReference Include="..\Amtsblick.Core\Amtsblick.Core.csproj" />
+  </ItemGroup>
+
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+  </PropertyGroup>
+
+  <!-- EAWS-Mikroregionen für Tirol und Kärnten (CC0 1.0), erzeugt mit scripts/lawinenregionen.py. -->
+  <ItemGroup>
+    <EmbeddedResource Include="Daten\lawinenregionen.json" LogicalName="lawinenregionen.json" />
+  </ItemGroup>
+
+</Project>

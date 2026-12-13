@@ -2,6 +2,7 @@ using System.ComponentModel;
 using Amtsblick.Core;
 using Amtsblick.Core.Ort;
 using Amtsblick.Core.Quellen;
+using Amtsblick.Modules.Lawinen;
 using Amtsblick.Modules.Wasser;
 using Amtsblick.Modules.Wetter;
 using ModelContextProtocol.Server;
@@ -19,7 +20,8 @@ public sealed class LageTools(OrtResolver orte, WetterAuskunft wetter, Statistik
     [Description("""
         Überblick für eine österreichische Gemeinde in einem Aufruf: aktuelles Wetter und Niederschlag der
         nächsten 3 Stunden (Nowcast), Prognose der nächsten 24 Stunden und – wenn das Modul Wasser aktiv ist –
-        die nächstgelegenen Pegel im Umkreis von 15 km. Keine amtliche Warnung.
+        die nächstgelegenen Pegel im Umkreis von 15 km. In Tirol und Kärnten zusätzlich die Lawinengefahr aus dem
+        aktuellen Lawinenbericht, sofern einer gilt. Keine amtliche Warnung.
         Beispielfragen: "Wie ist die Lage in Steyr?" · "Was ist gerade in Schärding los, Wetter und Wasser?" ·
         "Gib mir einen Überblick für Hallein."
         Die Antwort endet mit dem Quellenvermerk des Datengebers samt Lizenz (CC BY 4.0) und Lizenzlink.
@@ -30,6 +32,7 @@ public sealed class LageTools(OrtResolver orte, WetterAuskunft wetter, Statistik
         CancellationToken ct = default)
     {
         var pegelAuskunft = dienste.GetService<PegelAuskunft>();
+        var lawinenAuskunft = dienste.GetService<LawinenAuskunft>();
         var aufloesung = orte.Loese(ort);
         if (!aufloesung.Eindeutig)
         {
@@ -43,17 +46,22 @@ public sealed class LageTools(OrtResolver orte, WetterAuskunft wetter, Statistik
         var pegelTeil = pegelAuskunft is null
             ? null
             : await pegelAuskunft.InDerNaeheAsync(aufloesung, PegelRadiusKm, MaxPegel, ct);
+        var lawinenTeil = lawinenAuskunft is null
+            ? null
+            : await lawinenAuskunft.KurzAsync(aufloesung, ct);
         var gemeinde = aufloesung.Gemeinde!;
+        Teilantwort[] teile = [wetterTeil, .. new[] { pegelTeil, lawinenTeil }.OfType<Teilantwort>()];
 
         return ToolAntwort.Erzeuge(
-            pegelTeil is null ? wetterTeil.Zusammenfassung : $"{wetterTeil.Zusammenfassung} {pegelTeil.Zusammenfassung}",
+            string.Join(" ", teile.Select(t => t.Zusammenfassung)),
             new
             {
                 Ort = new { gemeinde.Name, gemeinde.Gkz, gemeinde.Bezirk, gemeinde.Bundesland },
                 Wetter = wetterTeil.Daten,
                 Pegel = pegelTeil?.Daten,
+                Lawinen = lawinenTeil?.Daten,
             },
-            wetterTeil.Quellen.Concat(pegelTeil?.Quellen ?? []),
-            wetterTeil.Hinweise.Concat(pegelTeil?.Hinweise ?? []).Distinct());
+            teile.SelectMany(t => t.Quellen),
+            teile.SelectMany(t => t.Hinweise).Distinct());
     }
 }

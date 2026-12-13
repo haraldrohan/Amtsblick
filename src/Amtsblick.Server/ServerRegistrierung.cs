@@ -1,5 +1,6 @@
 using Amtsblick.Core;
 using Amtsblick.Core.Http;
+using Amtsblick.Modules.Lawinen;
 using Amtsblick.Modules.Wasser;
 using Amtsblick.Modules.Wetter;
 using ModelContextProtocol.AspNetCore;
@@ -10,7 +11,8 @@ namespace Amtsblick.Server;
 public static class ServerRegistrierung
 {
     public const string Kurzbeschreibung =
-        "Amtliche österreichische Daten nach Ort: Wetter (GeoSphere Austria) und Pegel (eHYD). " + ToolAntwort.Pflichthinweis;
+        "Amtliche österreichische Daten nach Ort: Wetter (GeoSphere Austria), Pegel (eHYD) und Lawinenberichte (Tirol, Kärnten). "
+        + ToolAntwort.Pflichthinweis;
 
     /// <summary>
     /// Kern und alle Module, die in der Konfiguration nicht abgeschaltet sind
@@ -33,12 +35,13 @@ public static class ServerRegistrierung
                 };
                 o.ServerInstructions =
                     ToolAntwort.Pflichthinweis
-                    + " Amtliche österreichische Daten nach Ort: Wetter (GeoSphere Austria) und Pegel (eHYD). "
+                    + " Amtliche österreichische Daten nach Ort: Wetter (GeoSphere Austria), Pegel (eHYD) und Lawinenberichte "
+                    + "der Lawinenwarndienste Tirol und Kärnten (lawinen.report). "
                     + "Orte sind Gemeinden; mehrdeutige Namen beantwortet der Server mit der Liste der Kandidaten. "
                     + "Jede Antwort endet in der Zusammenfassung mit dem Quellenvermerk des Datengebers samt Lizenz "
                     + "CC BY 4.0; die Lizenz verlangt, ihn bei Weitergabe der Daten wörtlich zu nennen. "
-                    + "Die Daten ersetzen keine amtlichen Warnungen; maßgeblich sind die Warndienste der GeoSphere "
-                    + "Austria und der Länder.";
+                    + "Die Daten ersetzen keine amtlichen Warnungen und Lawinenberichte; maßgeblich sind die "
+                    + "Warndienste der GeoSphere Austria und der Länder.";
             })
             .WithTools<KernTools>();
 
@@ -52,6 +55,12 @@ public static class ServerRegistrierung
         {
             services.AddWasserModul(konfiguration);
             mcp.WithTools<WasserTools>();
+        }
+
+        if (konfiguration.GetValue(LawinenOptionen.Abschnitt + ":Aktiv", true))
+        {
+            services.AddLawinenModul(konfiguration);
+            mcp.WithTools<LawinenTools>();
         }
 
         return mcp;

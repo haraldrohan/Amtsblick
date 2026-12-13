@@ -2,7 +2,7 @@
 
 [English version below](#privacy-policy)
 
-Stand: 4. Oktober 2026. Der gehostete Server läuft unter `https://amtsblick.aicodelabs.dev`.
+Stand: 13. Dezember 2026. Der gehostete Server läuft unter `https://amtsblick.aicodelabs.dev`.
 
 Amtsblick ist ein privates Open-Source-Projekt und kein offizielles Angebot einer Behörde.
 
@@ -40,6 +40,9 @@ DSGVO).
   GeoSphere erfährt nicht, wer gefragt hat.
 - **eHYD (gis.lfrz.gv.at):** höchstens einmal pro Stunde der Abruf des gesamten Pegelbestands, ohne
   Bezug zu einer einzelnen Anfrage.
+- **lawinen.report (avalanche.report):** der Abruf des Lawinenberichts für ganz Tirol bzw. Kärnten,
+  gegebenenfalls für ein Datum, ohne Ort oder Koordinate; der aktuelle Bericht höchstens alle
+  10 Minuten.
 - **Statistik Austria:** nur beim Bau des Servers, zum Laden der Gemeindegrenzen.
 
 Jede dieser Anfragen trägt einen User-Agent mit der Projektadresse und der Kontaktadresse des
@@ -64,8 +67,8 @@ Wer Amtsblick auf dem eigenen Rechner betreibt (MCP Bundle, NuGet-Paket oder aus
 nutzt den gehosteten Server nicht. Dann gilt:
 
 - Das Programm läuft bei Ihnen. Der Betreiber von Amtsblick erhält keine Daten.
-- Die Anfragen an GeoSphere Austria, eHYD und – beim ersten Start – Statistik Austria gehen von
-  Ihrem Rechner aus. Diese Stellen sehen Ihre IP-Adresse und den User-Agent mit der Kontaktadresse,
+- Die Anfragen an GeoSphere Austria, eHYD, lawinen.report und – beim ersten Start – Statistik
+  Austria gehen von Ihrem Rechner aus. Diese Stellen sehen Ihre IP-Adresse und den User-Agent mit der Kontaktadresse,
   die Sie selbst eingetragen haben.
 - Auf Ihrem Rechner liegen die Gemeindedaten und der letzte Pegelstand, sonst nichts.
 
@@ -91,7 +94,7 @@ Diese Erklärung wird angepasst, wenn sich der Dienst ändert. Der Verlauf ist i
 
 # Privacy policy
 
-Last updated: 4 October 2026. The hosted server runs at `https://amtsblick.aicodelabs.dev`.
+Last updated: 13 December 2026. The hosted server runs at `https://amtsblick.aicodelabs.dev`.
 The German version above is authoritative.
 
 Amtsblick is a private open-source project and not an official service of any public authority.
@@ -128,6 +131,9 @@ The legal basis is the legitimate interest in operating the service securely (Ar
   GeoSphere does not learn who asked.
 - **eHYD (gis.lfrz.gv.at):** at most once per hour, a download of the complete set of current water
   levels, unrelated to any individual request.
+- **lawinen.report (avalanche.report):** a download of the avalanche bulletin for all of Tyrol or
+  Carinthia, possibly for a given date, without any place or coordinate; the current bulletin at
+  most every 10 minutes.
 - **Statistik Austria:** only when the server is built, to load the municipal boundaries.
 
 Each of these requests carries a User-Agent with the project address and the operator's contact
@@ -152,8 +158,8 @@ If you run Amtsblick on your own computer (MCP bundle, NuGet package or from sou
 the hosted server. In that case:
 
 - The program runs on your machine. The operator of Amtsblick receives no data.
-- Requests to GeoSphere Austria, eHYD and – on first start – Statistik Austria originate from your
-  computer. These parties see your IP address and the User-Agent with the contact address you
+- Requests to GeoSphere Austria, eHYD, lawinen.report and – on first start – Statistik Austria
+  originate from your computer. These parties see your IP address and the User-Agent with the contact address you
   entered yourself.
 - Your computer stores the municipal data and the latest water levels, nothing else.
 

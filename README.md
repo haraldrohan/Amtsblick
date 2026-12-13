@@ -3,23 +3,24 @@
 <!-- mcp-name: io.github.haraldrohan/amtsblick -->
 
 Amtsblick ist ein MCP-Server, der amtliche österreichische Daten über den Ort verknüpft. Ein
-KI-Assistent fragt nach einer Gemeinde und bekommt Wetter und Pegelstände dazu – jeweils mit
-Quellenvermerk, Stand und Einheiten.
+KI-Assistent fragt nach einer Gemeinde und bekommt Wetter, Pegelstände und – in Tirol und Kärnten –
+den Lawinenbericht dazu, jeweils mit Quellenvermerk, Stand und Einheiten.
 
 **Amtsblick ist ein privates Open-Source-Projekt und kein offizielles Angebot einer Behörde.**
 
 Phase 1 umfasst den gemeinsamen Kern (Ortsverzeichnis, Quellenvermerk, Cache, Kontingent), das Modul
-**Wetter** (GeoSphere Austria) und das Modul **Wasser** (eHYD-Pegel). Weitere Module folgen nach
+**Wetter** (GeoSphere Austria) und das Modul **Wasser** (eHYD-Pegel). Phase 2 beginnt mit dem Modul
+**Lawinen** (Lawinenberichte der Lawinenwarndienste Tirol und Kärnten). Weitere Module folgen nach
 demselben Muster.
 
 > **Haftungshinweis.** Amtsblick ist kein amtlicher Dienst und kein Warndienst. Die Antworten geben
 > Daten Dritter wieder, können verspätet, unvollständig oder falsch sein und ersetzen weder amtliche
-> Unwetter- noch Hochwasserwarnungen. Maßgeblich sind die Warndienste von GeoSphere Austria und der
-> Länder. Die Software wird ohne Gewähr bereitgestellt (siehe [LICENSE](LICENSE)); wer sie betreibt,
+> Unwetter- noch Hochwasserwarnungen noch den Lawinenbericht. Maßgeblich sind die Warndienste von
+> GeoSphere Austria und der Länder. Die Software wird ohne Gewähr bereitgestellt (siehe [LICENSE](LICENSE)); wer sie betreibt,
 > ist für die Einhaltung der Nutzungsbedingungen der Quellen selbst verantwortlich.
-> Amtsblick ist ein privates Projekt. Statistik Austria, GeoSphere Austria, das BMLUK und die
-> Hydrographischen Dienste der Länder sind daran nicht beteiligt und billigen weder das Projekt noch
-> die Aufbereitung ihrer Daten.
+> Amtsblick ist ein privates Projekt. Statistik Austria, GeoSphere Austria, das BMLUK, die
+> Hydrographischen Dienste und die Lawinenwarndienste der Länder sind daran nicht beteiligt und
+> billigen weder das Projekt noch die Aufbereitung ihrer Daten.
 
 ## Tools
 
@@ -29,10 +30,11 @@ demselben Muster.
 | `quellen()` | Quellen, Lizenzen, Vermerke, Zeitpunkt des letzten Abrufs und verbleibendes Anfragekontingent |
 | `wetter_prognose(ort, stunden = 48)` | Prognose in 6-Stunden-Blöcken plus Tageswerte |
 | `niederschlag_jetzt(ort)` | Niederschlag der nächsten 3 Stunden in 15-Minuten-Schritten |
-| `lage_am_ort(ort)` | Wetter, Nowcast und nächstgelegene Pegel in einem Aufruf |
+| `lage_am_ort(ort)` | Wetter, Nowcast, nächstgelegene Pegel und – in Tirol und Kärnten – die Lawinengefahr in einem Aufruf |
 | `pegel_in_der_naehe(ort, radius_km = 15)` | Pegelmessstellen im Umkreis, nach Entfernung sortiert, höchstens 20 |
 | `pegel_an_gewaesser(gewaesser)` | alle Messstellen eines Gewässers |
 | `hochwasserlage(bundesland?)` | Messstellen ab erhöhter Wasserführung, nach Stufe gruppiert |
+| `lawinenlage(ort, datum?)` | Lawinenbericht für Gemeinde, Koordinate oder Lawinenregion in Tirol und Kärnten: Gefahrenstufen, Lawinenprobleme, Originaltexte, Link |
 
 `ort` ist ein Gemeindename (auch mit Tippfehler, „St." und „Sankt" sind gleichwertig), optional mit
 Zusatz `"Name, Bundesland"`, eine fünfstellige GKZ oder eine Koordinate `"Breite, Länge"`. Ist ein
@@ -190,15 +192,16 @@ Umgebungsvariable setzen (`:` wird zu `__`).
 | `Module:Wetter:Aktiv` | `true` | Modul Wetter samt `lage_am_ort` |
 | `Module:Wasser:Aktiv` | `true` | Modul Wasser |
 | `Module:Wasser:Vorladen` | `false` | nur gehostet: Pegel stündlich im Hintergrund vorladen |
+| `Module:Lawinen:Aktiv` | `true` | Modul Lawinen |
 | `Http:AnfragenProMinute` | `60` | Rate-Limit je Client-IP für den HTTP-Transport |
 | `Http:ErlaubteUrspruenge` | `https://claude.ai`, `https://claude.com` | Ursprünge, deren Browser-Anfragen angenommen werden |
 | `Http:HinterProxy` | `false` | Client-IP aus `X-Forwarded-For` des vorgeschalteten Proxys nehmen |
 | `Http:Betreiber` | leer | Name, Anschrift und Kontakt des Betreibers für die Offenlegung auf der Startseite |
 
 Ein beim Start abgeschaltetes Modul wird nicht registriert: seine Tools erscheinen nicht und es ruft
-nichts ab. `Module:Wasser:Aktiv` wirkt zusätzlich sofort: Wird der Wert in der `appsettings.json`
-neben der Programmdatei im laufenden Betrieb auf `false` gesetzt, unterbleibt jeder weitere Abruf von
-eHYD ohne Neustart.
+nichts ab. `Module:Wasser:Aktiv` und `Module:Lawinen:Aktiv` wirken zusätzlich sofort: Wird der Wert
+in der `appsettings.json` neben der Programmdatei im laufenden Betrieb auf `false` gesetzt,
+unterbleibt jeder weitere Abruf von eHYD bzw. lawinen.report ohne Neustart.
 
 ## Quellen und Lizenzvermerke
 
@@ -212,6 +215,13 @@ nutzbar, sofern die Namensnennung erfolgt. Die Daten bleiben unter der Lizenz de
 | [Statistik Austria](https://data.statistik.gv.at) | `OGDEXT_GEM_1`, `OGDEXT_POLBEZ_1` | Datenquelle: Statistik Austria — data.statistik.gv.at | [Nutzungsbedingungen](https://data.statistik.gv.at/web/?page=terms) |
 | [GeoSphere Austria](https://data.hub.geosphere.at) | `nwp-v2-1h-1km` ([DOI](https://doi.org/10.60669/rv80-9d61)), `nowcast-v1-15min-1km` ([DOI](https://doi.org/10.60669/ahad-4y43)) | Datenquelle: GeoSphere Austria - https://data.hub.geosphere.at | [Nutzungsbedingungen](https://data.hub.geosphere.at/legal), Lizenz je Datensatz |
 | [eHYD](https://ehyd.gv.at) (Rechteinhaber: BMLUK und Bundesländer) | `i000501:pegel_aktuell` | Datenquelle: [ehyd.gv.at](https://ehyd.gv.at) | [INSPIRE-Metadaten](https://geoportal.inspire.gv.at/metadatensuche/inspire/api/records/6a67faa7-3ad7-4faf-91e9-17a518d10685) |
+| Lawinenwarndienst Tirol über [lawinen.report](https://lawinen.report) | Lawinenbericht CAAML v6 (`AT-07`) | Lawinenwarndienst des Landes Tirol | [Open Data, lawinen.report](https://lawinen.report/more/open-data) |
+| Lawinenwarndienst Kärnten über [lawinen.report](https://lawinen.report) | Lawinenbericht CAAML v6 (`AT-02`) | Lawinenwarndienst Kärnten, Amt der Kärntner Landesregierung | [Open Data, lawinen.report](https://lawinen.report/more/open-data) |
+
+Die Grenzen der Lawinenregionen (EAWS-Mikroregionen, [gitlab.com/eaws/eaws-regions](https://gitlab.com/eaws/eaws-regions))
+stehen unter [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/deed.de) und liegen dem Modul
+bei (erzeugt mit `scripts/lawinenregionen.py`). Lawinenberichte anderer Bundesländer sind nicht
+eingebunden, weil für sie keine offene Lizenz ausgewiesen ist.
 
 Die Pflichten aus CC BY 4.0 erfüllt jede Antwort zweifach: am Ende der Zusammenfassung steht der
 Vermerk mit Lizenz, Link zum Lizenztext und dem Zusatz, dass die Daten umgerechnet und zusammengefasst
@@ -224,10 +234,16 @@ Wortlaut, Lizenz mit Link zum Lizenztext, Link zur Quelle und die Angabe, was Am
   Werte zu Zeitblöcken und Tageswerten zusammengefasst.
 - eHYD: Statuscode in Lage, Tendenz und Aktualität übersetzt, Gemeinde und Entfernung ergänzt,
   Auswahl nach Ort, Gewässer oder Stufe.
+- Lawinenberichte: Auswahl nach Gemeinde, Koordinate oder Region; Gefahrenstufen, Lawinenprobleme,
+  Expositionen und Tageszeiten aus den Codes ins Deutsche übertragen; HTML-Zeilenumbrüche umgesetzt.
+  Die Texte des Berichts bleiben unverändert und stehen getrennt von der Aufbereitung im Feld
+  `originaltext`; jede Antwort verlinkt den Originalbericht. So verlangt es der Grundsatz
+  „Integrität der Originaldaten" der Open-Data-Bedingungen von lawinen.report.
 
 Wer Antworten weitergibt oder veröffentlicht, übernimmt diese Angaben. Dazu trägt jede Wetter-Antwort
-den Hinweis „Keine amtliche Unwetterwarnung." und jede Pegel-Antwort „Keine amtliche Warnung.
-Maßgeblich sind die Warndienste des Landes."
+den Hinweis „Keine amtliche Unwetterwarnung.", jede Pegel-Antwort „Keine amtliche Warnung.
+Maßgeblich sind die Warndienste des Landes." und jede Lawinen-Antwort „Kein amtlicher Lawinenbericht
+von Amtsblick. Maßgeblich ist der Lawinenbericht des zuständigen Lawinenwarndienstes."
 
 ## Limits und Abrufmuster
 
@@ -286,6 +302,22 @@ berechnet keine eigenen Warnstufen; nicht dokumentierte Codes erscheinen als „
 
 Das Protokoll der Vorab-Prüfung beider Dienste steht in [docs/vorab-pruefung.md](docs/vorab-pruefung.md).
 
+### lawinen.report (Lawinen)
+
+- Abgerufen wird nur auf einen Tool-Aufruf hin, je Land eine Datei: `https://avalanche.report/bulletins/latest/{AT-07|AT-02}_de_CAAMLv6.json`
+  für den aktuellen Bericht, `https://avalanche.report/bulletins/{Datum}/{Datum}_{Land}_de_CAAMLv6.json`
+  für frühere Tage. Die Anfrage enthält weder Ort noch Koordinate.
+- Der aktuelle Bericht wird höchstens alle 10 Minuten erneut angefragt, und zwar bedingt mit dem
+  ETag der letzten Antwort (`If-None-Match`): Lawinenberichte können jederzeit aktualisiert werden,
+  und die Fair-Use-Regeln von lawinen.report verlangen, Caches regelmäßig zu erneuern. Ein
+  Archivtag wird höchstens alle 6 Stunden geholt. Gleichzeitige Aufrufe teilen sich einen Abruf.
+- Nach einem gescheiterten Abruf wird 2 Minuten lang nicht erneut angefragt; bis dahin gilt der
+  letzte Stand mit `veraltet: true`.
+- Jede Anfrage trägt den eindeutigen User-Agent `Amtsblick/<Version> (+<Repo-URL>)`, mit
+  Kontaktadresse, sofern konfiguriert.
+- Außerhalb der Lawinensaison erscheinen keine täglichen Berichte; die Antwort nennt dann den Tag des
+  letzten Berichts.
+
 ### Statistik Austria (Gemeinden)
 
 Wird nur vom Import-Skript abgerufen, nie im laufenden Betrieb. Die Geodaten führen Wien als
@@ -297,7 +329,7 @@ der Inneren Stadt, damit die Stadt als Ganzes auffindbar ist.
 Amtsblick speichert keine Anfragen und keine Daten von Nutzern und sendet keine Telemetrie. Im Speicher
 liegen nur die zuletzt abgerufenen Daten der Quellen, auf der Platte nur die Gemeinden und der letzte
 Pegelstand. An die Quellen gehen nur Koordinaten (auf 0,01° gerundet) bzw. der Abruf des
-Gesamtbestands. Der gehostete Server protokolliert nur Methode, Pfad, Statuscode und Dauer, ohne
+Gesamtbestands oder des Lawinenberichts eines Landes. Der gehostete Server protokolliert nur Methode, Pfad, Statuscode und Dauer, ohne
 IP-Adresse. Die vollständige Erklärung steht in [DATENSCHUTZ.md](DATENSCHUTZ.md), deutsch und
 englisch; der gehostete Server liefert sie unter `/datenschutz` aus.
 
@@ -307,6 +339,7 @@ englisch; der gehostete Server liefert sie unter `/datenschutz` aus.
 src/Amtsblick.Core            Ortsmodell, Quellenvermerk, Cache, HTTP-Basis, Kontingent, Kern-Tools
 src/Amtsblick.Modules.Wetter  GeoSphere-Adapter und Tools
 src/Amtsblick.Modules.Wasser  eHYD-Adapter und Tools
+src/Amtsblick.Modules.Lawinen Lawinenberichte (CAAML v6) von lawinen.report, Lawinenregionen, Tool
 src/Amtsblick.Server          MCP-Host (stdio und Streamable HTTP), lage_am_ort, Import, NuGet-Paket
 tests/                        Tests je Projekt; Fixtures sind gespeicherte Antworten der echten Dienste
 scripts/                      Import der Referenzdaten, Bau der Programmdateien und MCP Bundles

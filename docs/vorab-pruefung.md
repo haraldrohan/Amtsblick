@@ -132,6 +132,36 @@ Befunde und Folgen:
 - **robots.txt von gis.lfrz.gv.at:** regelt das Crawlen der Website, nicht die Nutzung der API; diese
   regelt die Lizenz (siehe oben).
 
+## Lawinenberichte (Phase 2)
+
+Geprüft am 13. Dezember 2026, vor dem Einbau des Moduls Lawinen.
+
+| Quelle | Lizenz | Verlangter Vermerk | Fundstelle |
+|---|---|---|---|
+| Lawinenwarndienst Tirol (lawinen.report) | CC BY 4.0, auch kommerziell | „Lawinenwarndienst des Landes Tirol" | [Open Data, lawinen.report](https://lawinen.report/more/open-data), Stand 19. November 2026; data.gv.at „Lawinen.report deutsch Tirol" (CC BY) |
+| Lawinenwarndienst Kärnten (lawinen.report) | CC BY 4.0, auch kommerziell | „Lawinenwarndienst Kärnten, Amt der Kärntner Landesregierung" | wie oben |
+| EAWS-Mikroregionen | CC0 1.0 | – | [gitlab.com/eaws/eaws-regions](https://gitlab.com/eaws/eaws-regions) |
+
+Befunde und Folgen:
+
+- **Integrität der Originaldaten:** Die Open-Data-Bedingungen verlangen, den Bericht unverändert
+  wiederzugeben, Änderungen kenntlich zu machen, eigene Inhalte klar zu trennen und keinen Anschein
+  einer offiziellen Veröffentlichung oder Billigung zu erwecken. Amtsblick gibt die Texte des
+  Berichts unverändert im Feld `originaltext` aus, kennzeichnet Stufen, Probleme und Zusammenfassung
+  als eigene Übertragung, verlinkt den Originalbericht und trägt den Hinweis „Kein amtlicher
+  Lawinenbericht von Amtsblick".
+- **Fair Use:** eindeutiger User-Agent und regelmäßig erneuerter Cache. Amtsblick fragt den
+  aktuellen Bericht höchstens alle 10 Minuten bedingt per ETag nach (siehe README, Abrufmuster).
+- **Abruf:** `https://avalanche.report/bulletins/latest/{AT-07|AT-02}_de_CAAMLv6.json`
+  (`static.avalanche.report` leitet dorthin um); Archiv unter `/bulletins/{Datum}/`. Die Datei
+  `AT-07` enthält auch Regionen Südtirols (IT-32); Amtsblick wertet nur die österreichischen aus.
+- **Regionen:** Die 40 Tiroler und 28 Kärntner Mikroregionen stimmen genau mit den Regionen der
+  Berichte überein. Einzelne Gemeinden, etwa Klagenfurt am Wörthersee, liegen in keiner Region; für sie
+  gibt es keinen Lawinenbericht.
+- **Nicht eingebunden:** Vorarlberg (lawinen-warnung.eu ist eine veraltete Kopie der Euregio-Seite),
+  Salzburg, Steiermark, Oberösterreich und Niederösterreich: Für deren Lawinenberichte ist keine
+  offene Lizenz ausgewiesen. Das Tool sagt das für Orte dort und verweist auf https://www.avalanches.org.
+
 ## Ansprechstellen der Datengeber
 
 | Quelle | Kontakt |
