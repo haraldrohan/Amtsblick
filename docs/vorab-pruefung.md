@@ -196,6 +196,60 @@ Befunde:
   Lawinengefahr oder Befahrbarkeit aussagen. Cache: SNOWGRID bis zum nächsten Tag, Stationen 1 Stunde,
   Schlüssel Koordinate auf 0,01° wie beim Wetter.
 
+## Wahlergebnisse und Parlament (Vorab-Prüfung)
+
+Geprüft am 13. Dezember 2026, vor möglichen Tools `wahlergebnis(ort, wahl)`, `parlament_suche` und
+`gesetzwerdung`. Noch nicht eingebaut.
+
+### Wahlergebnisse (BMI)
+
+| Wahl | Angebot | Lizenz |
+|---|---|---|
+| Nationalratswahl 2013, 2017, 2019, 2024 | data.gv.at, Herausgeber BMI, CSV/JSON/TXT | CC BY 4.0 je Ressource |
+| EU-Wahl 2014, 2019 | data.gv.at, Herausgeber BMI | CC BY 4.0 |
+| EU-Wahl 2024 | nur XLSX/PDF auf bmi.gv.at | keine Lizenzangabe, Fußzeile „© BUNDESMINISTERIUM FÜR INNERES" |
+| Bundespräsidentenwahl 2022 | nur XLSX/PDF auf bmi.gv.at | keine Lizenzangabe |
+
+- **Lizenz:** Für die Datensätze auf data.gv.at ist CC BY 4.0 je Ressource angegeben. Ein Wortlaut
+  für die Namensnennung ist weder dort noch auf bmi.gv.at angegeben; zu nennen wäre der Herausgeber
+  „Bundesministerium für Inneres". EU-Wahl 2024 und Bundespräsidentenwahl 2022 haben keine
+  Lizenzangabe und kommen nach der Regel „klare Lizenz oder gar nicht" nicht in Frage.
+- **Format NRW 2024** (`wahl_20241003_214746.csv`, 182 KB, ISO-8859-1, Semikolon): eine Zeile je Gebiet
+  mit Kennzahl `G` + fünf Stellen, Wahlberechtigte, abgegebene, ungültige, gültige Stimmen und Stimmen je
+  Partei. Endziffern `00` sind Bezirks- bzw. Länderzeilen, `99` die im Bezirk ausgezählten
+  Wahlkarten, die keiner Gemeinde zugeordnet sind (Imst: 1.057 von 33.086 Stimmen); das Ergebnis je
+  Gemeinde ist also ohne diese Wahlkarten und muss das sagen. Wien steht als `G90000` (für „Wien" 90001) und
+  je Gemeindebezirk (`G90101` bis `G92301`), dazu Regionalwahlkreise.
+- **Abgleich mit dem Gemeindeverzeichnis:** Von 2.115 Gemeinden passen alle bis auf eine Fusion:
+  Fürstenfeld (62267) und Söchau (62252) sind heute Fürstenfeld (62280). Die Ergebnisse wären für
+  diese Gemeinde zu summieren und das zu vermerken.
+- **Abruf:** Dateien, keine API; die Ergebnisse ändern sich nicht mehr. Passt als beiliegende Daten
+  wie die Lawinenregionen (per Skript erzeugt), ohne Abruf zur Laufzeit.
+- **Folgen für ein Tool:** `wahlergebnis(ort, wahl)` für Nationalratswahl 2013–2024 und EU-Wahl
+  2014/2019; neuere EU-Wahl und Bundespräsidentenwahl nur, wenn das BMI sie mit Lizenz veröffentlicht.
+
+### Parlament (Open Data der Parlamentsdirektion)
+
+- **Lizenz:** Laut parlament.gv.at/recherchieren/open-data/daten-und-lizenz „25 Datensätze, die unter
+  CC BY 4.0 lizenziert sind", mit Ausnahmen je Datensatz (etwa Stellungnahmen bei Anträgen
+  „ausdrücklich davon ausgeschlossen"). Lizenziert sind die Ergebnislisten von Filter und API; die
+  Dokumente selbst sind laut Seite „freie Werke". **Widerspruch:** data.gv.at nennt für Beschlüsse
+  und Parlamentskorrespondenz CC BY 3.0 AT, für Regierungsvorlagen CC BY 4.0. Ein Wortlaut für die
+  Namensnennung ist nicht angegeben.
+- **Vorbehalte:** Die Parlamentsdirektion kann das Angebot einstellen und Nutzungen „untersagen, wenn
+  dies zur Wahrung der Würde der parlamentarischen Körperschaften oder aus anderen berechtigten
+  Gründen erfolgt"; Rechte Dritter sind selbst zu klären.
+- **API:** ohne Anmeldung und ohne angegebene Limits. Filter per `POST
+  /Filter/api/filter/data/101?js=eval&showAll=true` mit JSON (z. B. `{"NRBR":["NR"],"GP_CODE":["XXVIII"],
+  "VHG":["BNR"]}`: 348 Beschlüsse), Themen über `THEMEN`, Schlagworte `SW`, EuroVoc. Detailseiten als
+  JSON mit `?json=TRUE` (z. B. `/gegenstand/XXVIII/BNR/233`: Stufen „Beschluss im Nationalrat"
+  18.11.2026, „Beschluss im Bundesrat" 26.11.2026). Getestet am 13.12.2026, beides HTTP 200.
+- **Ortsbezug:** keiner. Die Daten sind nach Thema, Gesetzgebungsperiode, Gremium, Person und Klub
+  geordnet, nicht nach Gemeinde oder Wahlkreis. Die Regel für neue Module verlangt Bezug zum Ort oder
+  zu einem bestehenden Modul; das erfüllt Parlament nicht.
+- **Folgen für ein Tool:** Technisch machbar. Vor dem Bau zu klären: welche Lizenzversion gilt
+  (Seite des Parlaments 4.0, data.gv.at teils 3.0 AT) und ob ein Modul ohne Ortsbezug zu Amtsblick passt.
+
 ## Ansprechstellen der Datengeber
 
 | Quelle | Kontakt |
