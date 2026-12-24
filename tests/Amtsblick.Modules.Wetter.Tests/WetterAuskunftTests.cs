@@ -15,7 +15,7 @@ public class WetterPrognoseTests
 
         // 48 Stunden ab 21:00 Ortszeit; Werte aus der Fixture nachgerechnet.
         Assert.Equal(
-            "Steyr (Oberösterreich), nächste 48 h: 8,1 bis 22,8 °C, Niederschlag 0,0 mm, stärkste Böe 17 km/h. Prognoselauf 02.10. 14:00.",
+            "Steyr (Oberösterreich), nächste 48 h: 8,1 bis 22,8 °C, Niederschlag 0,0 mm, Sonnenschein 17,6 h, stärkste Böe 17 km/h. Prognoselauf 02.10. 14:00.",
             teil.Zusammenfassung);
         Assert.Equal("40201", antwort.GetProperty("ort").GetProperty("gkz").GetString());
         Assert.Equal("2026-10-02T14:00+02:00", antwort.GetProperty("lauf").GetString());
@@ -29,6 +29,9 @@ public class WetterPrognoseTests
         Assert.Equal("km/h", einheiten.GetProperty("wind").GetString());
         Assert.Equal("m", einheiten.GetProperty("schneefallgrenze").GetString());
         Assert.Equal("min", einheiten.GetProperty("sonne").GetString());
+        Assert.Equal("W/m² (Mittel der Stunde)", einheiten.GetProperty("globalstrahlung").GetString());
+        Assert.Equal("kWh/m²", einheiten.GetProperty("einstrahlung").GetString());
+        Assert.False(antwort.TryGetProperty("stunden", out _));
 
         // Erster Block ist der Rest des Abends: 21 bis 24 Uhr.
         var bloecke = antwort.GetProperty("bloecke");
@@ -44,12 +47,20 @@ public class WetterPrognoseTests
         Assert.Equal(3235, abend.GetProperty("schneefallgrenze_max_m").GetDouble());
         Assert.Equal(0, abend.GetProperty("sonne_min").GetDouble());
 
+        // Die Globalstrahlung in der Fixture ist berechnet (Sonnenbahn für Steyr Anfang Oktober,
+        // abgeschwächt ohne Sonnenschein); GeoSphere hält alte Prognoseläufe nicht vor.
+        var nachmittag = bloecke[3];
+        Assert.Equal("2026-10-03T12:00+02:00", nachmittag.GetProperty("von").GetString());
+        Assert.Equal(353, nachmittag.GetProperty("sonne_min").GetDouble());
+        Assert.Equal(2.48, nachmittag.GetProperty("einstrahlung_kwh_m2").GetDouble());
+
         var tage = antwort.GetProperty("tage");
         Assert.Equal(3, tage.GetArrayLength());
         Assert.Equal("2026-10-03", tage[1].GetProperty("datum").GetString());
         Assert.Equal(24, tage[1].GetProperty("stunden").GetInt32());
         Assert.Equal(8.1, tage[1].GetProperty("temp_min").GetDouble());
         Assert.Equal(22.8, tage[1].GetProperty("temp_max").GetDouble());
+        Assert.Equal(3.59, tage[1].GetProperty("einstrahlung_kwh_m2").GetDouble());
 
         var quelle = antwort.GetProperty("quellen")[0];
         Assert.Equal("Datenquelle: GeoSphere Austria - https://data.hub.geosphere.at", quelle.GetProperty("vermerk").GetString());
@@ -71,8 +82,45 @@ public class WetterPrognoseTests
 
         var anfrage = umgebung.Netz.Anfragen.Single(a => a.Contains(PrognoseDaten));
         Assert.Matches(@"lat_lon=48\.\d{1,2},14\.\d{1,2}&", anfrage);
-        Assert.Contains("parameters=2t,tp,rain,sf,snowlmt,10u,10v,10fg,tcc,sund&", anfrage);
+        Assert.Contains("parameters=2t,tp,rain,sf,snowlmt,10u,10v,10fg,tcc,sund,ssrd&", anfrage);
         Assert.DoesNotContain("sy", anfrage[anfrage.IndexOf('?')..]);
+    }
+
+    [Fact]
+    public async Task Stuendlich_liefert_Stundenwerte_mit_Sonne_und_Globalstrahlung_statt_Bloecken()
+    {
+        var umgebung = new Wetterumgebung();
+
+        var antwort = Json(await umgebung.Auskunft.PrognoseAsync("Steyr", stuendlich: true));
+
+        Assert.False(antwort.TryGetProperty("bloecke", out _));
+        Assert.Equal(3, antwort.GetProperty("tage").GetArrayLength());
+        var stunden = antwort.GetProperty("stunden");
+        Assert.Equal(48, stunden.GetArrayLength());
+
+        var vormittag = stunden[13];
+        Assert.Equal("2026-10-03T10:00+02:00", vormittag.GetProperty("von").GetString());
+        Assert.Equal("2026-10-03T11:00+02:00", vormittag.GetProperty("bis").GetString());
+        Assert.Equal(15.7, vormittag.GetProperty("temp").GetDouble());
+        Assert.Equal(0, vormittag.GetProperty("niederschlag_mm").GetDouble());
+        Assert.Equal(56, vormittag.GetProperty("sonne_min").GetDouble());
+        Assert.Equal(407, vormittag.GetProperty("globalstrahlung_wm2").GetDouble());
+        Assert.Equal(36, vormittag.GetProperty("bewoelkung_prozent").GetDouble());
+        Assert.Equal(4, vormittag.GetProperty("boe_kmh").GetDouble());
+        Assert.True(vormittag.TryGetProperty("windrichtung", out _));
+
+        Assert.Equal(0, stunden[0].GetProperty("globalstrahlung_wm2").GetDouble());
+    }
+
+    [Fact]
+    public async Task Stuendlich_folgt_der_Stundenzahl()
+    {
+        var umgebung = new Wetterumgebung();
+
+        var antwort = Json(await umgebung.Auskunft.PrognoseAsync("Steyr", stunden: 6, stuendlich: true));
+
+        Assert.Equal(6, antwort.GetProperty("stunden").GetArrayLength());
+        Assert.Equal("2026-10-03T03:00+02:00", antwort.GetProperty("zeitraum").GetProperty("bis").GetString());
     }
 
     [Fact]

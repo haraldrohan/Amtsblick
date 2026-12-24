@@ -12,10 +12,10 @@ public sealed partial record Ressource(
     public static Ressource Prognose { get; } = new(
         "nwp-v2-1h-1km",
         "timeseries/forecast/nwp-v2-1h-1km",
-        ["2t", "tp", "rain", "sf", "snowlmt", "10u", "10v", "10fg", "tcc", "sund"],
+        ["2t", "tp", "rain", "sf", "snowlmt", "10u", "10v", "10fg", "tcc", "sund", "ssrd"],
         TimeSpan.FromHours(3),
         "https://doi.org/10.60669/rv80-9d61",
-        "Einheiten umgerechnet (kg/m² in mm, m/s in km/h, s in min), Wind aus u/v berechnet, je nach Tool zu Zeitblöcken und Tageswerten zusammengefasst");
+        "Einheiten umgerechnet (kg/m² in mm, m/s in km/h, s in min), Wind aus u/v berechnet, Globalstrahlung zur Einstrahlung in kWh/m² aufsummiert, je nach Tool zu Zeitblöcken und Tageswerten zusammengefasst");
 
     /// <summary>Nowcast in 15-Minuten-Schritten, 13 Schritte.</summary>
     public static Ressource Nowcast { get; } = new(

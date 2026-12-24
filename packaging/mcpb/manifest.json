@@ -3,8 +3,8 @@
   "name": "amtsblick",
   "display_name": "Amtsblick",
   "version": "@VERSION@",
-  "description": "Wetter, Pegel und Lawinenberichte je Gemeinde in Österreich. Privates Projekt, kein Behördenangebot.",
-  "long_description": "Amtsblick verknüpft amtliche österreichische Daten über den Ort: Wetterprognose und Nowcast der GeoSphere Austria, aktuelle Pegelstände des Hydrographischen Dienstes (eHYD) und in Tirol und Kärnten den Lawinenbericht der Lawinenwarndienste (lawinen.report), dazu die Ergebnisse der Nationalratswahlen 2024 und 2019 (BMI), jeweils für eine Gemeinde.\n\nAmtsblick ist ein privates Open-Source-Projekt und kein offizielles Angebot einer Behörde. Die Antworten sind keine amtlichen Warnungen und kein amtlicher Lawinenbericht; maßgeblich sind die Warndienste von GeoSphere Austria und der Länder.\n\nAlle Daten stehen unter CC BY 4.0, die Grenzen der Lawinenregionen unter CC0 1.0. Jede Antwort nennt Quelle, Lizenz und Bearbeitung.\n\nBeim ersten Start lädt Amtsblick einmalig die Gemeindegrenzen der Statistik Austria (rund 90 MB Download, 60 MB auf der Platte). Das dauert ein bis zwei Minuten.",
+  "description": "Wetter, Sonne, Pegel, Lawinen, Schnee und Wahlergebnisse je Gemeinde in Österreich. Privates Projekt, kein Behördenangebot.",
+  "long_description": "Amtsblick verknüpft amtliche österreichische Daten über den Ort: Wetterprognose mit Sonnenscheindauer und Globalstrahlung, Nowcast und Schneelage der GeoSphere Austria, aktuelle Pegelstände des Hydrographischen Dienstes (eHYD) und in Tirol und Kärnten den Lawinenbericht der Lawinenwarndienste (lawinen.report), dazu die Ergebnisse der Nationalratswahlen 2024 und 2019 (BMI), jeweils für eine Gemeinde.\n\nAmtsblick ist ein privates Open-Source-Projekt und kein offizielles Angebot einer Behörde. Die Antworten sind keine amtlichen Warnungen und kein amtlicher Lawinenbericht; maßgeblich sind die Warndienste von GeoSphere Austria und der Länder.\n\nAlle Daten stehen unter CC BY 4.0, die Grenzen der Lawinenregionen unter CC0 1.0. Jede Antwort nennt Quelle, Lizenz und Bearbeitung.\n\nBeim ersten Start lädt Amtsblick einmalig die Gemeindegrenzen der Statistik Austria (rund 90 MB Download, 60 MB auf der Platte). Das dauert ein bis zwei Minuten.",
   "author": {
     "name": "Amtsblick-Mitwirkende",
     "url": "https://github.com/haraldrohan/Amtsblick"
@@ -43,7 +43,7 @@
   "tools": [
     { "name": "ort_finden", "description": "Gemeinde nach Name, GKZ oder Koordinate suchen" },
     { "name": "quellen", "description": "Quellen, Lizenzen, Vermerke und letzter Abruf" },
-    { "name": "wetter_prognose", "description": "Wetterprognose in 6-Stunden-Blöcken, bis 61 Stunden" },
+    { "name": "wetter_prognose", "description": "Wetterprognose in 6-Stunden-Blöcken oder je Stunde, mit Sonne und Globalstrahlung, bis 61 Stunden" },
     { "name": "niederschlag_jetzt", "description": "Niederschlag der nächsten 3 Stunden in 15-Minuten-Schritten" },
     { "name": "lage_am_ort", "description": "Wetter, Nowcast, nächstgelegene Pegel und Lawinengefahr für eine Gemeinde" },
     { "name": "pegel_in_der_naehe", "description": "Pegelmessstellen im Umkreis einer Gemeinde" },

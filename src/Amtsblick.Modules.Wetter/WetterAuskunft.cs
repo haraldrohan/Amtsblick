@@ -26,6 +26,8 @@ public sealed class WetterAuskunft(OrtResolver orte, WetterDienst dienst, Statis
         Schneefallgrenze = "m",
         Bewoelkung = "%",
         Sonne = "min",
+        Globalstrahlung = "W/m² (Mittel der Stunde)",
+        Einstrahlung = "kWh/m²",
     };
 
     private static readonly object EinheitenKurzfrist = new
@@ -56,7 +58,8 @@ public sealed class WetterAuskunft(OrtResolver orte, WetterDienst dienst, Statis
         Bearbeitung: ressource.Bearbeitung);
 
     /// <summary>Tool <c>wetter_prognose</c>.</summary>
-    public async Task<Teilantwort> PrognoseAsync(string ort, int stunden = 48, CancellationToken ct = default)
+    public async Task<Teilantwort> PrognoseAsync(
+        string ort, int stunden = 48, bool stuendlich = false, CancellationToken ct = default)
     {
         var aufloesung = orte.Loese(ort);
         if (!aufloesung.Eindeutig)
@@ -73,10 +76,13 @@ public sealed class WetterAuskunft(OrtResolver orte, WetterDienst dienst, Statis
             return OhneDaten(gemeinde, "Prognose", Ressource.Prognose, abruf, aufloesung);
         }
 
-        var bloecke = werte
-            .GroupBy(w => (Datum: DateOnly.FromDateTime(w.Von.DateTime), Block: w.Von.Hour / 6))
-            .Select(g => Block(g.ToList()))
-            .ToList();
+        var bloecke = stuendlich
+            ? null
+            : werte
+                .GroupBy(w => (Datum: DateOnly.FromDateTime(w.Von.DateTime), Block: w.Von.Hour / 6))
+                .Select(g => Block(g.ToList()))
+                .ToList();
+        var stundenliste = stuendlich ? werte.Select(Stunde).ToList() : null;
         var tage = werte
             .GroupBy(w => DateOnly.FromDateTime(w.Von.DateTime))
             .Select(g => new
@@ -89,6 +95,7 @@ public sealed class WetterAuskunft(OrtResolver orte, WetterDienst dienst, Statis
                 SchneeMm = Summe(g, w => w.Schnee),
                 BoeMaxKmh = Max(g, w => w.Boe, 0),
                 SonneMin = Summe(g, w => w.Sonne, 0),
+                EinstrahlungKwhM2 = Einstrahlung(g),
             })
             .ToList();
 
@@ -96,6 +103,7 @@ public sealed class WetterAuskunft(OrtResolver orte, WetterDienst dienst, Statis
             $"{gemeinde.Name} ({gemeinde.Bundesland}), nächste {werte.Count} h: "
             + $"{Text(Min(werte, w => w.Temperatur))} bis {Text(Max(werte, w => w.Temperatur))} °C, "
             + $"Niederschlag {Text(Summe(werte, w => w.Niederschlag))} mm, "
+            + (Summe(werte, w => w.Sonne) is { } sonne ? $"Sonnenschein {Text(sonne / 60)} h, " : "")
             + $"stärkste Böe {Text(Max(werte, w => w.Boe, 0), 0)} km/h. Prognoselauf {Zeit.Kurz(abruf.Reihe.Referenzzeit)}.";
 
         return new Teilantwort(
@@ -108,6 +116,7 @@ public sealed class WetterAuskunft(OrtResolver orte, WetterDienst dienst, Statis
                 Zeitraum = new { Von = Zeit.Iso(werte[0].Von), Bis = Zeit.Iso(werte[^1].Bis) },
                 Einheiten = EinheitenPrognose,
                 Bloecke = bloecke,
+                Stunden = stundenliste,
                 Tage = tage,
             },
             [Vermerk(Ressource.Prognose, abruf.Reihe.Referenzzeit)],
@@ -332,7 +341,8 @@ public sealed class WetterAuskunft(OrtResolver orte, WetterDienst dienst, Statis
                 u is not null && v is not null ? (u.Value, v.Value, Umrechnung.Wind(u.Value, v.Value).Kmh) : null,
                 reihe.Wert("10fg", i) is { } boe ? Umrechnung.KmhAusMs(boe) : null,
                 reihe.Wert("tcc", i),
-                reihe.Wert("sund", i) is { } sonne ? Umrechnung.MinutenAusSekunden(sonne) : null));
+                reihe.Wert("sund", i) is { } sonne ? Umrechnung.MinutenAusSekunden(sonne) : null,
+                reihe.Wert("ssrd", i)));
         }
 
         return werte;
@@ -361,8 +371,31 @@ public sealed class WetterAuskunft(OrtResolver orte, WetterDienst dienst, Statis
             SchneefallgrenzeMaxM = Max(stunden, s => s.Schneefallgrenze, 0),
             BewoelkungProzent = Mittel(stunden, s => s.Bewoelkung),
             SonneMin = Summe(stunden, s => s.Sonne, 0),
+            EinstrahlungKwhM2 = Einstrahlung(stunden),
         };
     }
+
+    private static object Stunde(Stundenwert s) => new
+    {
+        Von = Zeit.Iso(s.Von),
+        Bis = Zeit.Iso(s.Bis),
+        Temp = Runde(s.Temperatur, 1),
+        NiederschlagMm = Runde(s.Niederschlag, 1),
+        SchneeMm = Runde(s.Schnee, 1),
+        WindKmh = s.Wind is { } w ? Math.Round(w.Kmh, 0) : (double?)null,
+        Windrichtung = s.Wind is { } r && Umrechnung.Wind(r.U, r.V).RichtungGrad is { } grad
+            ? Umrechnung.Himmelsrichtung(grad)
+            : null,
+        BoeKmh = Runde(s.Boe, 0),
+        SchneefallgrenzeM = Runde(s.Schneefallgrenze, 0),
+        BewoelkungProzent = Runde(s.Bewoelkung, 0),
+        SonneMin = Runde(s.Sonne, 0),
+        GlobalstrahlungWm2 = Runde(s.Strahlung, 0),
+    };
+
+    // Die Globalstrahlung ist das Mittel der Stunde in W/m²; je Stunde ergibt das Wh/m².
+    private static double? Einstrahlung(IEnumerable<Stundenwert> stunden) =>
+        Summe(stunden, s => s.Strahlung, 3) is { } wh ? Runde(wh / 1000, 2) : null;
 
     private static double? Min<T>(IEnumerable<T> werte, Func<T, double?> wahl, int stellen = 1) =>
         Runde(werte.Select(wahl).Where(w => w is not null).Min(), stellen);
@@ -398,7 +431,8 @@ public sealed class WetterAuskunft(OrtResolver orte, WetterDienst dienst, Statis
         (double U, double V, double Kmh)? Wind,
         double? Boe,
         double? Bewoelkung,
-        double? Sonne);
+        double? Sonne,
+        double? Strahlung);
 
     private sealed record Schritt(
         DateTimeOffset Bis, double? Niederschlag, double? Temperatur, double? Wind, double? Boe, double? Art);

@@ -28,7 +28,7 @@ demselben Muster.
 |---|---|
 | `ort_finden(text)` | Gemeinde nach Name, GKZ oder Koordinate suchen |
 | `quellen()` | Quellen, Lizenzen, Vermerke, Zeitpunkt des letzten Abrufs und verbleibendes Anfragekontingent |
-| `wetter_prognose(ort, stunden = 48)` | Prognose in 6-Stunden-Blöcken plus Tageswerte |
+| `wetter_prognose(ort, stunden = 48, stuendlich = false)` | Prognose in 6-Stunden-Blöcken oder je Stunde, mit Sonnenscheindauer und Globalstrahlung, plus Tageswerte |
 | `niederschlag_jetzt(ort)` | Niederschlag der nächsten 3 Stunden in 15-Minuten-Schritten |
 | `lage_am_ort(ort)` | Wetter, Nowcast, nächstgelegene Pegel und – in Tirol und Kärnten – die Lawinengefahr in einem Aufruf |
 | `pegel_in_der_naehe(ort, radius_km = 15)` | Pegelmessstellen im Umkreis, nach Entfernung sortiert, höchstens 20 |

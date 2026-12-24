@@ -9,10 +9,12 @@ public sealed class WetterTools(WetterAuskunft auskunft)
     [McpServerTool(Name = "wetter_prognose", Title = "Wetterprognose", ReadOnly = true, Destructive = false, OpenWorld = true)]
     [Description("""
         Wetterprognose der GeoSphere Austria für eine österreichische Gemeinde: 6-Stunden-Blöcke mit
-        Temperatur (min/max), Niederschlag, Schneeanteil, stärkster Böe, Wind und Schneefallgrenze, dazu
-        Tageswerte. Stündliches Modell mit 1 km Auflösung, bis 61 Stunden voraus. Keine amtliche Unwetterwarnung.
+        Temperatur (min/max), Niederschlag, Schneeanteil, stärkster Böe, Wind, Schneefallgrenze, Bewölkung,
+        Sonnenscheindauer und Einstrahlung (kWh/m²), dazu Tageswerte. Auf Wunsch statt der Blöcke Stundenwerte
+        mit Globalstrahlung (W/m²). Stündliches Modell mit 1 km Auflösung, bis 61 Stunden voraus.
+        Keine amtliche Unwetterwarnung.
         Beispielfragen: "Regnet es heute Abend in Steyr?" · "Wie warm wird es morgen in St. Pölten?" ·
-        "Wie stark wird der Wind am Wochenende in Mariazell?"
+        "Wann scheint morgen in Lienz die Sonne?" · "Wie viel Sonne bekommt eine PV-Anlage morgen in Wels?"
         Die Antwort endet mit dem Quellenvermerk des Datengebers samt Lizenz (CC BY 4.0) und Lizenzlink.
         """)]
     public async Task<string> WetterPrognose(
@@ -20,8 +22,10 @@ public sealed class WetterTools(WetterAuskunft auskunft)
         string ort,
         [Description("Vorhersagezeitraum in Stunden ab jetzt, 1 bis 61. Standard 48.")]
         int stunden = 48,
+        [Description("true: Werte je Stunde statt 6-Stunden-Blöcken, mit Sonnenminuten und Globalstrahlung. Standard false.")]
+        bool stuendlich = false,
         CancellationToken ct = default) =>
-        (await auskunft.PrognoseAsync(ort, stunden, ct)).AlsJson();
+        (await auskunft.PrognoseAsync(ort, stunden, stuendlich, ct)).AlsJson();
 
     [McpServerTool(Name = "niederschlag_jetzt", Title = "Niederschlag in den nächsten Stunden", ReadOnly = true, Destructive = false, OpenWorld = true)]
     [Description("""
